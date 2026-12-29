@@ -3,7 +3,7 @@
  *
  * Questions before something is lost, ready emails, preview, test and AI.
  *
- * @version 4.0.0
+ * @version 4.0.1
  * @since   4.0.0
  *
  * @author WPFactory
@@ -12,6 +12,7 @@
 jQuery( function ( $ ) {
 	const data = window.wpfactoryWCCustomEmailsAdmin;
 	const form = $( '#mainform' );
+	let getOpenGaps = () => [];
 
 	// On a phone the tabs are one row to swipe: show the open tab.
 	$( '.wpfactory-wc-ce-header__tabs' ).each( function () {
@@ -39,6 +40,8 @@ jQuery( function ( $ ) {
 			questions.push( data.confirmReset );
 		} else if ( Number( form.find( '.wpfactory-wc-ce.is-email [id$="_copy_settings"]' ).val() ) > 0 ) {
 			questions.push( data.confirmCopy );
+		} else if ( getOpenGaps().length ) {
+			questions.push( data.confirmGaps.replace( '%s', () => getOpenGaps().join( ', ' ) ) );
 		}
 		if ( questions.length && ! window.confirm( questions[ 0 ] ) ) {
 			event.preventDefault();
@@ -199,6 +202,22 @@ jQuery( function ( $ ) {
 
 	/* AI. */
 
+	let gaps = [];
+
+	// Gaps that the AI left and that are still in the form.
+	getOpenGaps = function () {
+		if ( ! gaps.length ) {
+			return [];
+		}
+		if ( window.tinyMCE ) {
+			window.tinyMCE.triggerSave();
+		}
+		const clean = ( text ) => text.replace( /\s+/g, ' ' );
+		const html = [ 'subject', 'heading', 'content' ].map( ( key ) => field( key ).val() ).join( '\n' );
+		const text = clean( new window.DOMParser().parseFromString( html, 'text/html' ).body.textContent );
+		return gaps.filter( ( gap ) => text.includes( clean( gap ) ) );
+	};
+
 	const write = function () {
 		const button = $( '#wpfactory-wc-ce-ai-write' );
 		const status = $( '.wpfactory-wc-ce-ai .wpfactory-wc-ce-status' );
@@ -211,7 +230,8 @@ jQuery( function ( $ ) {
 		post( button, 'wpfactory_wc_ce_ai_write', status, { note: $( '#wpfactory-wc-ce-ai-note' ).val(), triggers: field( 'trigger' ).val() || [], recipient: field( 'recipient' ).val() } )
 			.done( function ( result ) {
 				fill( result.fields );
-				show( status, result.message, 'done' );
+				gaps = result.gaps;
+				show( status, result.message, gaps.length ? 'error' : 'done' );
 				setPill( result.pill );
 			} );
 	};

@@ -102,6 +102,7 @@ class WPFactory_WC_Custom_Emails_Settings_General extends WPFactory_WC_Custom_Em
 				'desc'     => __( 'Use the rules of version 4.0.0', 'custom-emails-for-woocommerce' ),
 				'desc_tip' => __( 'They change which emails are sent, so stores that had the plugin before turn them on themselves:', 'custom-emails-for-woocommerce' ) .
 					'<br>&bull; ' . __( '"New order" triggers with a status, e.g., "New order (Processing)", send emails. Before, only "New order (Any status)" did.', 'custom-emails-for-woocommerce' ) .
+					'<br>&bull; ' . __( 'The custom trigger "woocommerce_checkout_order_processed" sends emails without a delay too.', 'custom-emails-for-woocommerce' ) .
 					'<br>&bull; ' . __( '"Stop emails" stops an email only if yours is sent at the same moment, and not at every change of the order.', 'custom-emails-for-woocommerce' ) .
 					'<br>&bull; ' . __( '"Exclude recipients" compares the whole address, and removes only the excluded one if there are more recipients.', 'custom-emails-for-woocommerce' ) .
 					'<br>&bull; ' . __( 'Emails about a customer account go to "Recipients". Before, they always went to the customer.', 'custom-emails-for-woocommerce' ) .

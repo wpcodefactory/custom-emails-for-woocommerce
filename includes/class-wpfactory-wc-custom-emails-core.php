@@ -118,7 +118,7 @@ class WPFactory_WC_Custom_Emails_Core {
 				$hook,
 				array( $this, 'send_delayed_email' ),
 				10,
-				3
+				4
 			);
 		}
 
@@ -378,7 +378,7 @@ class WPFactory_WC_Custom_Emails_Core {
 	 *
 	 * @todo    (dev) better debug info
 	 */
-	function send_delayed_email( $email, $object_id, $type = '' ) {
+	function send_delayed_email( $email, $object_id, $type = '', $order_id = 0 ) {
 		$this->debug(
 			sprintf(
 				/* Translators: %s: Email class name. */
@@ -414,7 +414,8 @@ class WPFactory_WC_Custom_Emails_Core {
 			$email,
 			$object_id,
 			__( 'delayed', 'custom-emails-for-woocommerce' ),
-			$type
+			$type,
+			$order_id
 		);
 	}
 
@@ -490,6 +491,7 @@ class WPFactory_WC_Custom_Emails_Core {
 			$job['email_id']  = max( 1, (int) str_replace( 'WPFactory_WC_Custom_Email_', '', $job['class'] ) );
 			$job['object_id'] = ( is_scalar( $job['args'][1] ) ? $job['args'][1] : 0 );
 			$job['type']      = ( $job['args'][2] ?? '' );
+			$job['order_id']  = absint( $job['args'][3] ?? 0 );
 			$job['key']       = md5( wp_json_encode( array( $job['scheduler'], $job['hook'], $job['time'], $job['args'], $job['action_id'] ) ) );
 			$result[]         = $job;
 		}
@@ -557,11 +559,11 @@ class WPFactory_WC_Custom_Emails_Core {
 	 *
 	 * @todo    (dev) what's with `WC()->payment_gateways()` and `WC()->shipping()`?
 	 */
-	function send_email( $email, $object_id, $note = '', $type = '' ) {
+	function send_email( $email, $object_id, $note = '', $type = '', $order_id = 0 ) {
 		WC()->payment_gateways();
 		WC()->shipping();
 		if ( ! empty( WC()->mailer()->emails[ $email ] ) ) {
-			return WC()->mailer()->emails[ $email ]->wpfactory_wc_ce_send_email( $object_id, true, $note, $type );
+			return WC()->mailer()->emails[ $email ]->wpfactory_wc_ce_send_email( $object_id, true, $note, $type, $order_id );
 		}
 		return '';
 	}

@@ -75,7 +75,7 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Ready_Emails' ) ) :
 							array(
 								$hello,
 								/* Translators: %s: Order total shortcode. */
-								sprintf( __( 'Thank you for your order. You pay when it arrives: please have %s ready.', 'custom-emails-for-woocommerce' ), '[order_total]' ),
+								sprintf( __( 'Thank you for your order. You pay when it arrives: please have %s ready.', 'custom-emails-for-woocommerce' ), '[order_total format="price"]' ),
 								__( 'We deliver to:', 'custom-emails-for-woocommerce' ) . "\n" . '[order_shipping_address]',
 								'[order_details]',
 							)

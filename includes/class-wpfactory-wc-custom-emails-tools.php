@@ -433,6 +433,15 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Tools' ) ) :
 				$add( false, __( '"New order" triggers with a status work only with the new sending rules. Turn them on under Custom Emails > General, or choose "New order (Any status)".', 'custom-emails-for-woocommerce' ) );
 			}
 
+			// The same for the hook of a new order as a custom trigger.
+			if (
+				array( 'woocommerce_checkout_order_processed_notification' ) === array_values( $triggers ) &&
+				empty( $email->wpfactory_wc_ce_delay ) &&
+				! $core->is_improved()
+			) {
+				$add( false, __( 'Without a delay, the trigger "woocommerce_checkout_order_processed" works only with the new sending rules. Turn them on under Custom Emails > General, or choose "New order (Any status)".', 'custom-emails-for-woocommerce' ) );
+			}
+
 			// Status of the order.
 			if ( $order && count( $statuses ) === count( $triggers ) && ! $order->has_status( $statuses ) ) {
 				/* Translators: %s: Order status. */

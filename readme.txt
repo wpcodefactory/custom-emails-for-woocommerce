@@ -4,7 +4,7 @@ Tags: woocommerce, emails, email, custom email, custom emails
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -183,6 +183,15 @@ On **WPFactory > Custom Emails > Scheduled**, until they are sent. You can cance
 Version 4.0.0 corrects how some options work, for example "Exclude recipients" and "Stop emails". New stores use these rules. Stores that had the plugin before keep the old behaviour until they turn on **WPFactory > Custom Emails > General > New sending rules**.
 
 == Changelog ==
+
+= 4.0.1 - 29/12/2026 =
+* Fix - Emails with a delay on the custom trigger `woocommerce_checkout_order_processed` were not sent since version 4.0.0.
+* Fix - New sending rules - The same trigger without a delay sends emails too.
+* Fix - "Cash on delivery" ready email - The order total was shown without the currency.
+* Fix - "Product on backorder" emails lost the order number when they had a delay.
+* Fix - "Write with AI" - The email is written in the language of the note.
+* Fix - "Write with AI" - Order total with the currency. Longer texts, for languages that need more room.
+* Dev - "Write with AI" - Lists the gaps that you have to fill in, e.g., "(your opening hours)", and asks before saving if they are still there.
 
 = 4.0.0 - 29/12/2026 =
 * New - Preview with a real order, before saving. "Send me a test" goes only to the address you enter.

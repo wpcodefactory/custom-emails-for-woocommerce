@@ -856,10 +856,11 @@ class WPFactory_WC_Custom_Email extends WC_Email {
 	 * @param   string $reason    Reason.
 	 * @param   mixed  $object_id Object ID.
 	 * @param   string $type      `order`, `user`, `product` or empty.
+	 * @param   int    $order_id  Order of a product on backorder.
 	 *
 	 * @return  string Status.
 	 */
-	function wpfactory_wc_ce_result( $status, $reason, $object_id, $type ) {
+	function wpfactory_wc_ce_result( $status, $reason, $object_id, $type, $order_id = 0 ) {
 		$this->wpfactory_wc_ce_status = $status;
 		do_action(
 			'wpfactory_wc_custom_emails_result',
@@ -870,6 +871,7 @@ class WPFactory_WC_Custom_Email extends WC_Email {
 				'subject'   => ( in_array( $status, array( 'sent', 'failed' ), true ) ? $this->wpfactory_wc_ce_last_subject : '' ),
 				'object_id' => ( is_scalar( $object_id ) ? $object_id : 0 ),
 				'type'      => $type,
+				'order_id'  => $order_id,
 			),
 			$this
 		);
@@ -937,10 +939,11 @@ class WPFactory_WC_Custom_Email extends WC_Email {
 	 * @param   bool   $do_force_send Send now, i.e., without the delay.
 	 * @param   string $note          Optional note.
 	 * @param   string $type          `user` if it is a user ID.
+	 * @param   int    $order_id      Order of a product on backorder, if `$object_id` is only the product ID.
 	 *
 	 * @return  string `sent`, `failed`, `blocked`, `scheduled` or `disabled`.
 	 */
-	function wpfactory_wc_ce_send_email( $object_id, $do_force_send, $note = '', $type = '' ) {
+	function wpfactory_wc_ce_send_email( $object_id, $do_force_send, $note = '', $type = '', $order_id = 0 ) {
 
 		// Debug
 		$this->wpfactory_wc_ce_debug(
@@ -953,6 +956,7 @@ class WPFactory_WC_Custom_Email extends WC_Email {
 
 		// Object ID
 		list( $object_id, $type, $backorder_order_id ) = $this->wpfactory_wc_ce_parse_object( $object_id, $type );
+		$backorder_order_id = absint( $backorder_order_id ? $backorder_order_id : $order_id );
 
 		// Check if it's enabled
 		if (
@@ -987,12 +991,19 @@ class WPFactory_WC_Custom_Email extends WC_Email {
 			}
 
 			$class = str_replace( 'alg_wc_custom', 'WPFactory_WC_Custom_Email', $this->id );
+			$args  = array( $class, $object_id );
+			if ( 'user' === $type ) {
+				$args[] = 'user';
+			} elseif ( $backorder_order_id ) {
+				$args[] = 'product';
+				$args[] = $backorder_order_id;
+			}
 			$delay = intval( $this->wpfactory_wc_ce_delay * $this->wpfactory_wc_ce_delay_unit );
 			$time  = $this->wpfactory_wc_ce_get_delay_start_time( $object_id ) + $delay;
 			$this->wpfactory_wc_ce_schedule_single(
 				$time,
 				'wpfactory_wc_custom_emails_send_email',
-				( 'user' === $type ? array( $class, $object_id, 'user' ) : array( $class, $object_id ) )
+				$args
 			);
 			$this->wpfactory_wc_ce_debug(
 				sprintf(
@@ -1077,7 +1088,7 @@ class WPFactory_WC_Custom_Email extends WC_Email {
 		// Checks
 		$this->wpfactory_wc_ce_order_validator->reason = '';
 		if ( ! $this->wpfactory_wc_ce_do_send() ) {
-			return $this->wpfactory_wc_ce_result( 'blocked', $this->wpfactory_wc_ce_order_validator->reason, $object_id, $type );
+			return $this->wpfactory_wc_ce_result( 'blocked', $this->wpfactory_wc_ce_order_validator->reason, $object_id, $type, $backorder_order_id );
 		}
 
 		// Order note
@@ -1139,7 +1150,8 @@ class WPFactory_WC_Custom_Email extends WC_Email {
 			( $res ? 'sent' : 'failed' ),
 			( ! $res && '' === $recipient ? __( 'There is no valid recipient.', 'custom-emails-for-woocommerce' ) : '' ),
 			$object_id,
-			$type
+			$type,
+			$backorder_order_id
 		);
 
 	}

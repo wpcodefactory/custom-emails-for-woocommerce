@@ -62,7 +62,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	 *
 	 * Known only while the order is being placed, i.e., it cannot be checked later, for a delayed email.
 	 *
-	 * @version 4.0.0
+	 * @version 4.0.1
 	 * @since   4.0.0
 	 *
 	 * @param WC_Order $order Order.
@@ -79,6 +79,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 				),
 				true
 			) ||
+			$this->is_custom_trigger( current_filter() ) ||
 			$this->check_new_order_status( $order )
 		) {
 			return false;
@@ -86,6 +87,25 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 		$this->reason = __( 'New order: different status.', 'custom-emails-for-woocommerce' );
 		wpfactory_wc_custom_emails()->core->debug( $this->email->title . ': ' . $this->reason );
 		return true;
+	}
+
+	/**
+	 * Is the hook of a new order selected as a custom trigger, i.e., for all statuses?
+	 *
+	 * Without a delay such an email was never sent before version 4.0.0. Current stores have to turn it on.
+	 *
+	 * @version 4.0.1
+	 * @since   4.0.1
+	 *
+	 * @param string $hook Hook.
+	 *
+	 * @return bool
+	 */
+	function is_custom_trigger( $hook ) {
+		return (
+			in_array( $hook, (array) $this->email->get_option( 'trigger' ), true ) &&
+			( ! empty( $this->email->wpfactory_wc_ce_delay ) || wpfactory_wc_custom_emails()->core->is_improved() )
+		);
 	}
 
 	/**

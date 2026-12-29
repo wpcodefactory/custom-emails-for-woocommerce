@@ -127,6 +127,8 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Admin_Page' ) ) :
 						'confirmCopy'   => __( 'The settings of this email will be replaced. There is no undo. Continue?', 'custom-emails-for-woocommerce' ),
 						'confirmReady'  => __( 'The trigger, recipients, subject, heading and text in this form will be replaced. Nothing is saved until you click "Save changes". Continue?', 'custom-emails-for-woocommerce' ),
 						'confirmAI'     => __( 'The subject, heading and text in this form will be replaced. Nothing is saved until you click "Save changes". Continue?', 'custom-emails-for-woocommerce' ),
+						/* Translators: %s: List of gaps, e.g., "(your opening hours), (your phone number)". */
+						'confirmGaps'   => __( 'The email still has gaps that everyone who gets it would see: %s. Save anyway?', 'custom-emails-for-woocommerce' ),
 						'working'       => __( 'Working on it...', 'custom-emails-for-woocommerce' ),
 						'resetIds'      => array( 'wpfactory_wc_custom_emails__reset', 'wpfactory_wc_custom_emails_log_reset' ),
 						'error'         => __( 'Something went wrong. Please try again.', 'custom-emails-for-woocommerce' ),
