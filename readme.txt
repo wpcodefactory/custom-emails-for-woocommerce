@@ -1,7 +1,7 @@
 === Additional Custom Emails & Recipients for WooCommerce ===
 Contributors: wpcodefactory, anbinder, karzin, omardabbas, aegkr
 Tags: woocommerce, emails, email, custom email, custom emails
-Requires at least: 4.4
+Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 3.7.5
@@ -13,7 +13,7 @@ Take full control over the emails you send and customize your WooCommerce emails
 == Description ==
 
 > “Great plugin! Great Support!: The best plugin for sending custom emails. Great integration in WooCommerce.
-The best Support Team.” – ⭐⭐⭐⭐⭐  [wicresetpl](https://wordpress.org/support/topic/great-plugin-great-support-1734/)
+The best Support Team.” - ⭐⭐⭐⭐⭐  [wicresetpl](https://wordpress.org/support/topic/great-plugin-great-support-1734/)
 
 Communication is key in business, and your customers would appreciate knowing the status of their orders from the moment of checking out till the moment it’s shipped in front of their doors, that’s why you need our ‘Additional Custom Emails & Recipients for WooCommerce’ plugin.
 
@@ -63,6 +63,21 @@ Set the subject, the heading, and the content of your custom email so you send t
 ### 🚀 **Attach files to the custom emails** ###
 If you want to send any kind of files through your custom emails our plugin allows you to attach files to your emails which gives you more control over your custom email.
 
+### 🚀 **Preview with a real order, and send yourself a test** ###
+See the email as the customer of any order would get it, before you save. A test goes only to the address that you enter.
+
+### 🚀 **"Why was this not sent?"** ###
+Enter an order number and see each rule that sends or blocks the email for that order.
+
+### 🚀 **Ready emails to start from** ###
+Ready for pickup, cash on delivery, thank you after 7 days, ask for a review, product on backorder and a notice to a supplier. Click one, change what you like and save.
+
+### 🚀 **Cc and Bcc** ###
+Send copies of each email to more addresses.
+
+### 🚀 **Write the Email With AI (Optional)** ###
+Say in a few words what the email is for, and get the subject, heading and text. You read it, change it and save it yourself. No customer or order data is sent.
+
 ### 🚀 **Set email type** ###
 Send your emails in TXT, HTML, or Multipart format or Wrap your emails in WooCommerce email template if you like.
 
@@ -89,13 +104,17 @@ Once the status of the order is changed from "shipping" to "completed" or from a
 Notify your customers of the state of their subscription whether they're subscribed or subscription status updated from one state to the other, you can also notify them about the renewal state of their subscription.
 
 > “nice plugin: Very easy to use! Does what is says…I did not find any problems so far.
-Thanks.” – ⭐⭐⭐⭐⭐ [vladimiryo](https://wordpress.org/support/topic/nice-plugin-4732/)
+Thanks.” - ⭐⭐⭐⭐⭐ [vladimiryo](https://wordpress.org/support/topic/nice-plugin-4732/)
 
-> “Woocommerce Subscription cancellation notification: This great simple to use plugin allowed me to add a free Subscription cancellation notification” – ⭐⭐⭐⭐⭐ [2u2a](https://wordpress.org/support/topic/woocommerce-subscription-cancellation-notification/)
+> “Woocommerce Subscription cancellation notification: This great simple to use plugin allowed me to add a free Subscription cancellation notification” - ⭐⭐⭐⭐⭐ [2u2a](https://wordpress.org/support/topic/woocommerce-subscription-cancellation-notification/)
 
 ## 🏆 Pro Version ##
 
-With our pro version you will have unlimited access to all of our custom emails and custom triggers so you can send your customers as many amount of emails as you want with any type of trigger you can imagine.
+* As many custom emails as you need, each with its own triggers, rules, recipients and text.
+* A log of sent and blocked emails, with the reason.
+* Send an email again, or send a waiting email now.
+* Copy the settings of one email to another.
+* Move emails to the Trash and restore them.
 
 ## 💯 Why WPFactory?##
 
@@ -128,19 +147,40 @@ Dive in and discover more tools to empower your WooCommerce Store!
 
 * [**Dynamic Pricing & Bulk Quantity Discounts**](https://wpfactory.com/item/product-price-by-quantity-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme "**Dynamic Pricing & Bulk Quantity Discounts**"): Create and manage advanced dynamic pricing and bulk discount rules for WooCommerce, encouraging bulk purchases and driving your sales to new heights (**[Try our Free version](https://wordpress.org/plugins/wholesale-pricing-woocommerce/ "Try our Free version")**)
 
-> “This plugin is exactly what I needed, and Tom (and the wider team) at WPFactory go above and beyond to help if you need support. I have no hesitation in recommending this plugin to anyone looking to send well designed custom emails from WooCommerce.” – ⭐⭐⭐⭐⭐ [Shannon Novak](https://wpfactory.com/item/custom-emails-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
+> “This plugin is exactly what I needed, and Tom (and the wider team) at WPFactory go above and beyond to help if you need support. I have no hesitation in recommending this plugin to anyone looking to send well designed custom emails from WooCommerce.” - ⭐⭐⭐⭐⭐ [Shannon Novak](https://wpfactory.com/item/custom-emails-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
 
-> “Najlepsza wtyczka do wysyłania niestandardowych wiadomości email.” – ⭐⭐⭐⭐⭐ [Mariusz](https://wpfactory.com/item/custom-emails-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
+> “Najlepsza wtyczka do wysyłania niestandardowych wiadomości email.” - ⭐⭐⭐⭐⭐ [Mariusz](https://wpfactory.com/item/custom-emails-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
 
-> “This plugin is fantastic - it offers a wide range of customization options, and the support is simply outstanding. The team responded quickly to my feature request and went above and beyond to assist me with any other issues. I highly recommend this plugin and the fantastic support that comes with it.” – ⭐⭐⭐⭐⭐ [Alex Nimanaj](https://wpfactory.com/item/custom-emails-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
+> “This plugin is fantastic - it offers a wide range of customization options, and the support is simply outstanding. The team responded quickly to my feature request and went above and beyond to assist me with any other issues. I highly recommend this plugin and the fantastic support that comes with it.” - ⭐⭐⭐⭐⭐ [Alex Nimanaj](https://wpfactory.com/item/custom-emails-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
 
-> “Top functionality and control options. Great support!: This plugin helped a lot in designing an individual solution for a customer requirement due to its numerous configuration options.” – ⭐⭐⭐⭐⭐ [suessbot](https://wordpress.org/support/topic/top-functionality-and-control-options-great-support/)
+> “Top functionality and control options. Great support!: This plugin helped a lot in designing an individual solution for a customer requirement due to its numerous configuration options.” - ⭐⭐⭐⭐⭐ [suessbot](https://wordpress.org/support/topic/top-functionality-and-control-options-great-support/)
 
 == Installation ==
 
 1. Upload the entire plugin folder to the `/wp-content/plugins/` directory.
 2. Activate the plugin through the "Plugins" menu in WordPress.
 3. Start by visiting plugin settings at "WPFactory > Custom Emails".
+
+== External services ==
+
+This plugin can connect to **WPFactory AI** (https://ai.wpfactory.com), a service run by WPFactory, to write the text of an email. It is optional. Nothing is sent until a site administrator connects the site on WPFactory > AI Credits and somebody clicks "Write with AI".
+
+* When you connect: the site address and the email address you enter.
+* When you click "Write with AI": the name and language of the shop, the titles of the chosen triggers, whether the email goes to the customer, the names of the shortcodes the text can use and the note you typed.
+* No customer, order or product data is sent.
+
+WPFactory AI passes the text to Anthropic, its AI provider, to produce the answer. It keeps only numbers about each request, never its content. Terms: https://wpfactory.com/terms-conditions/#wpfactory-ai and privacy policy: https://wpfactory.com/privacy-policy/#wpfactory-ai
+
+== Frequently Asked Questions ==
+
+= An email was not sent. How do I find out why? =
+Open the email, enter the order number under "Preview and test" and click "Show". The list "Why was this not sent?" shows each rule for that order.
+
+= Where are emails with a delay? =
+On **WPFactory > Custom Emails > Scheduled**, until they are sent. You can cancel them there.
+
+= What are the "New sending rules"? =
+Version 4.0.0 corrects how some options work, for example "Exclude recipients" and "Stop emails". New stores use these rules. Stores that had the plugin before keep the old behaviour until they turn on **WPFactory > Custom Emails > General > New sending rules**.
 
 == Changelog ==
 

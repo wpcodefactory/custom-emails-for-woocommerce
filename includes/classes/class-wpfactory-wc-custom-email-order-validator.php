@@ -2,7 +2,7 @@
 /**
  * Custom Emails for WooCommerce - Order Validator
  *
- * @version 3.7.3
+ * @version 4.0.0
  * @since   1.8.0
  *
  * @author  WPFactory
@@ -23,6 +23,14 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	public $email;
 
 	/**
+	 * Why the last order was refused. Empty if it was not.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $reason = '';
+
+	/**
 	 * Constructor
 	 *
 	 * @version 1.8.0
@@ -33,31 +41,65 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	}
 
 	/**
-	 * validate
+	 * An option refused the order.
 	 *
-	 * @version 3.7.3
-	 * @since   1.8.0
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @param string $option_title Title of the option.
 	 */
-	function validate( $order ) {
+	function blocked( $option_title ) {
+		$this->reason = sprintf(
+			/* Translators: %s: Option title. */
+			__( 'Blocked by the "%s" option.', 'custom-emails-for-woocommerce' ),
+			$option_title
+		);
+		wpfactory_wc_custom_emails()->core->debug( $this->email->title . ': ' . $this->reason );
+	}
 
-		// Check filter
+	/**
+	 * Is it a new order with a status that is not selected in the triggers?
+	 *
+	 * Known only while the order is being placed, i.e., it cannot be checked later, for a delayed email.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @param WC_Order $order Order.
+	 *
+	 * @return bool
+	 */
+	function is_wrong_new_order_status( $order ) {
 		if (
-			in_array(
+			! in_array(
 				current_filter(),
 				array(
 					'woocommerce_checkout_order_processed_notification',
 					'alg_wc_ce_store_api_checkout_update_order_notification',
-				)
-			) &&
-			! $this->check_new_order_status( $order )
+				),
+				true
+			) ||
+			$this->check_new_order_status( $order )
 		) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %s: Email title. */
-					__( '%s: New order: different status.', 'custom-emails-for-woocommerce' ),
-					$this->email->title
-				)
-			);
+			return false;
+		}
+		$this->reason = __( 'New order: different status.', 'custom-emails-for-woocommerce' );
+		wpfactory_wc_custom_emails()->core->debug( $this->email->title . ': ' . $this->reason );
+		return true;
+	}
+
+	/**
+	 * validate
+	 *
+	 * @version 4.0.0
+	 * @since   1.8.0
+	 */
+	function validate( $order ) {
+
+		$this->reason = '';
+
+		// Check filter
+		if ( $this->is_wrong_new_order_status( $order ) ) {
 			return false;
 		}
 
@@ -65,39 +107,13 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 		if ( apply_filters( 'wpml_active_languages', null ) ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 			$required_wpml_languages = $this->email->get_option( 'required_wpml_languages', array() );
 			if ( ! empty( $required_wpml_languages ) && ! in_array( $this->get_order_wpml_language( $order ), $required_wpml_languages ) ) {
-				wpfactory_wc_custom_emails()->core->debug(
-					sprintf(
-						/* Translators: %1$s: Email title, %2$s: Condition title. */
-						__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-						$this->email->title,
-						__( 'Require WPML language', 'custom-emails-for-woocommerce' )
-					)
-				);
+				$this->blocked( __( 'Require WPML language', 'custom-emails-for-woocommerce' ) );
 				return false;
 			}
 		}
 
 		// Order options
-		$checks = array(
-			'required_products',
-			'excluded_products',
-			'required_product_cats',
-			'excluded_product_cats',
-			'required_product_tags',
-			'excluded_product_tags',
-			'min_amount',
-			'max_amount',
-			'required_payment_gateways',
-			'excluded_payment_gateways',
-			'required_shipping_methods',
-			'excluded_shipping_methods',
-			'required_users',
-			'excluded_users',
-			'required_user_roles',
-			'excluded_user_roles',
-			'required_statuses',
-			'excluded_statuses',
-		);
+		$checks = array_keys( $this->get_checks() );
 
 		if ( 'AND' === $this->email->get_option( 'order_conditions_logical_operator', 'AND' ) ) {
 
@@ -127,6 +143,37 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	}
 
 	/**
+	 * Get the checks of the "Order Options" section.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @return array Function name => ID of the setting.
+	 */
+	function get_checks() {
+		return array(
+			'required_products'         => 'required_order_product_ids',
+			'excluded_products'         => 'excluded_order_product_ids',
+			'required_product_cats'     => 'required_order_product_cats_ids',
+			'excluded_product_cats'     => 'excluded_order_product_cats_ids',
+			'required_product_tags'     => 'required_order_product_tags_ids',
+			'excluded_product_tags'     => 'excluded_order_product_tags_ids',
+			'min_amount'                => 'min_order_amount',
+			'max_amount'                => 'max_order_amount',
+			'required_payment_gateways' => 'required_order_payment_gateway_ids',
+			'excluded_payment_gateways' => 'excluded_order_payment_gateway_ids',
+			'required_shipping_methods' => 'required_order_shipping_instance_ids',
+			'excluded_shipping_methods' => 'excluded_order_shipping_instance_ids',
+			'required_users'            => 'required_order_user_ids',
+			'excluded_users'            => 'excluded_order_user_ids',
+			'required_user_roles'       => 'required_order_user_roles',
+			'excluded_user_roles'       => 'excluded_order_user_roles',
+			'required_statuses'         => 'required_order_statuses',
+			'excluded_statuses'         => 'excluded_order_statuses',
+		);
+	}
+
+	/**
 	 * remove_order_status_prefix.
 	 *
 	 * @version 2.8.0
@@ -149,14 +196,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 			! empty( $required_statuses ) &&
 			! $order->has_status( $required_statuses )
 		) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Require order status', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Require order status', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $required_statuses ) ? true : null );
@@ -175,14 +215,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 			! empty( $excluded_statuses ) &&
 			$order->has_status( $excluded_statuses )
 		) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Exclude order status', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Exclude order status', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $excluded_statuses ) ? true : null );
@@ -222,14 +255,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function required_users( $order ) {
 		$required_user_ids = $this->email->get_option( 'required_order_user_ids', array() );
 		if ( ! empty( $required_user_ids ) && ! $this->check_user_id( $order, $required_user_ids ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Require users', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Require users', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $required_user_ids ) ? true : null );
@@ -244,14 +270,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function excluded_users( $order ) {
 		$excluded_user_ids = $this->email->get_option( 'excluded_order_user_ids', array() );
 		if ( ! empty( $excluded_user_ids ) && $this->check_user_id( $order, $excluded_user_ids ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Exclude users', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Exclude users', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $excluded_user_ids ) ? true : null );
@@ -266,14 +285,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function required_user_roles( $order ) {
 		$required_user_roles = $this->email->get_option( 'required_order_user_roles', array() );
 		if ( ! empty( $required_user_roles ) && ! $this->check_user_role( $order, $required_user_roles ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Require user roles', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Require user roles', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $required_user_roles ) ? true : null );
@@ -288,14 +300,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function excluded_user_roles( $order ) {
 		$excluded_user_roles = $this->email->get_option( 'excluded_order_user_roles', array() );
 		if ( ! empty( $excluded_user_roles ) && $this->check_user_role( $order, $excluded_user_roles ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Exclude user roles', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Exclude user roles', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $excluded_user_roles ) ? true : null );
@@ -383,7 +388,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	/**
 	 * check_new_order_status.
 	 *
-	 * @version 1.9.1
+	 * @version 4.0.0
 	 * @since   1.0.0
 	 */
 	function check_new_order_status( $order ) {
@@ -391,10 +396,12 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 		if ( in_array( 'woocommerce_new_order_notification_alg_wc_ce_any', $triggers ) ) {
 			return true;
 		}
+		// Before version 4.0.0 an email without a delay was never sent here, as the prefix was not removed. Current stores have to turn it on.
+		$do_check_slug = ( ! empty( $this->email->wpfactory_wc_ce_delay ) || wpfactory_wc_custom_emails()->core->is_improved() );
 		foreach ( $triggers as $trigger ) {
-			if ( false !== ( $pos = strpos( $trigger, 'woocommerce_new_order_notification_' ) ) ) {
-				$status = 'wc-' . substr( $trigger, 35 );
-				if ( $order->has_status( $status ) ) {
+			if ( 0 === strpos( $trigger, 'woocommerce_new_order_notification_' ) ) {
+				$status = substr( $trigger, 35 );
+				if ( $order->has_status( 'wc-' . $status ) || ( $do_check_slug && $order->has_status( $status ) ) ) {
 					return true;
 				}
 			}
@@ -422,14 +429,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function required_payment_gateways( $order ) {
 		$required_order_payment_gateway_ids = $this->email->get_option( 'required_order_payment_gateway_ids', array() );
 		if ( ! empty( $required_order_payment_gateway_ids ) && ! $this->check_payment_gateway( $order, $required_order_payment_gateway_ids ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Require order payment gateways', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Require order payment gateways', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $required_order_payment_gateway_ids ) ? true : null );
@@ -444,14 +444,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function excluded_payment_gateways( $order ) {
 		$excluded_order_payment_gateway_ids = $this->email->get_option( 'excluded_order_payment_gateway_ids', array() );
 		if ( ! empty( $excluded_order_payment_gateway_ids ) && $this->check_payment_gateway( $order, $excluded_order_payment_gateway_ids ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Exclude order payment gateways', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Exclude order payment gateways', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $excluded_order_payment_gateway_ids ) ? true : null );
@@ -499,14 +492,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function required_shipping_methods( $order ) {
 		$required_order_shipping_instance_ids = $this->email->get_option( 'required_order_shipping_instance_ids', array() );
 		if ( ! empty( $required_order_shipping_instance_ids ) && ! $this->check_shipping_method_instances( $order, $required_order_shipping_instance_ids ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Require order shipping methods', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Require order shipping methods', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $required_order_shipping_instance_ids ) ? true : null );
@@ -521,14 +507,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function excluded_shipping_methods( $order ) {
 		$excluded_order_shipping_instance_ids = $this->email->get_option( 'excluded_order_shipping_instance_ids', array() );
 		if ( ! empty( $excluded_order_shipping_instance_ids ) && $this->check_shipping_method_instances( $order, $excluded_order_shipping_instance_ids ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Exclude order shipping methods', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Exclude order shipping methods', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $excluded_order_shipping_instance_ids ) ? true : null );
@@ -543,14 +522,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function required_products( $order ) {
 		$required_order_product_ids = $this->email->get_option( 'required_order_product_ids', array() );
 		if ( ! empty( $required_order_product_ids ) && ! $this->check_order_products( $order, $required_order_product_ids ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Require order products', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Require order products', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $required_order_product_ids ) ? true : null );
@@ -565,14 +537,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function excluded_products( $order ) {
 		$excluded_order_product_ids = $this->email->get_option( 'excluded_order_product_ids', array() );
 		if ( ! empty( $excluded_order_product_ids ) && $this->check_order_products( $order, $excluded_order_product_ids ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Exclude order products', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Exclude order products', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $excluded_order_product_ids ) ? true : null );
@@ -587,14 +552,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function required_product_cats( $order ) {
 		$required_order_product_cats_ids = $this->email->get_option( 'required_order_product_cats_ids', array() );
 		if ( ! empty( $required_order_product_cats_ids ) && ! $this->check_order_product_terms( $order, $required_order_product_cats_ids, 'product_cat' ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Require order product categories', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Require order product categories', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $required_order_product_cats_ids ) ? true : null );
@@ -609,14 +567,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function excluded_product_cats( $order ) {
 		$excluded_order_product_cats_ids = $this->email->get_option( 'excluded_order_product_cats_ids', array() );
 		if ( ! empty( $excluded_order_product_cats_ids ) &&   $this->check_order_product_terms( $order, $excluded_order_product_cats_ids, 'product_cat' ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Exclude order product categories', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Exclude order product categories', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $excluded_order_product_cats_ids ) ? true : null );
@@ -631,14 +582,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function required_product_tags( $order ) {
 		$required_order_product_tags_ids = $this->email->get_option( 'required_order_product_tags_ids', array() );
 		if ( ! empty( $required_order_product_tags_ids ) && ! $this->check_order_product_terms( $order, $required_order_product_tags_ids, 'product_tag' ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Require order product tags', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Require order product tags', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $required_order_product_tags_ids ) ? true : null );
@@ -653,14 +597,7 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	function excluded_product_tags( $order ) {
 		$excluded_order_product_tags_ids = $this->email->get_option( 'excluded_order_product_tags_ids', array() );
 		if ( ! empty( $excluded_order_product_tags_ids ) &&   $this->check_order_product_terms( $order, $excluded_order_product_tags_ids, 'product_tag' ) ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Exclude order product tags', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Exclude order product tags', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $excluded_order_product_tags_ids ) ? true : null );
@@ -669,20 +606,13 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	/**
 	 * min_amount
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.8.0
 	 */
 	function min_amount( $order ) {
-		$min_order_amount = $this->email->get_option( 'min_order_amount', '' );
+		$min_order_amount = $this->get_amount_option( 'min_order_amount' );
 		if ( ! empty( $min_order_amount ) && ! $this->is_equal_float( $this->get_order_amount( $order ), $min_order_amount ) && $this->get_order_amount( $order ) < $min_order_amount ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Minimum order amount', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Minimum order amount', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $min_order_amount ) ? true : null );
@@ -691,20 +621,13 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	/**
 	 * max_amount
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.8.0
 	 */
 	function max_amount( $order ) {
-		$max_order_amount = $this->email->get_option( 'max_order_amount', '' );
+		$max_order_amount = $this->get_amount_option( 'max_order_amount' );
 		if ( ! empty( $max_order_amount ) && ! $this->is_equal_float( $this->get_order_amount( $order ), $max_order_amount ) && $this->get_order_amount( $order ) > $max_order_amount ) {
-			wpfactory_wc_custom_emails()->core->debug(
-				sprintf(
-					/* Translators: %1$s: Email title, %2$s: Condition title. */
-					__( '%1$s: Blocked by the "%2$s" option.', 'custom-emails-for-woocommerce' ),
-					$this->email->title,
-					__( 'Maximum order amount', 'custom-emails-for-woocommerce' )
-				)
-			);
+			$this->blocked( __( 'Maximum order amount', 'custom-emails-for-woocommerce' ) );
 			return false;
 		}
 		return ( ! empty( $max_order_amount ) ? true : null );
@@ -796,6 +719,21 @@ class WPFactory_WC_Custom_Email_Order_Validator {
 	 */
 	function get_order_amount( $order ) {
 		return $order->get_subtotal();
+	}
+
+	/**
+	 * Get an amount from the settings, e.g., "12,50" in stores with a decimal comma.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @param string $option Option.
+	 *
+	 * @return string
+	 */
+	function get_amount_option( $option ) {
+		$amount = $this->email->get_option( $option, '' );
+		return ( is_numeric( $amount ) ? $amount : wc_format_decimal( $amount ) );
 	}
 
 	/**

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "975a31b1bba1e5b13ef53e6b3d59cf0b",
+    "content-hash": "5a6b97a4caa91c4ca44c12bc66baa28a",
     "packages": [
         {
             "name": "wpfactory/wpfactory-admin-menu",
@@ -53,6 +53,36 @@
                 "issues": "https://github.com/wpcodefactory/wpfactory-admin-menu/issues"
             },
             "time": "2026-10-14T20:54:53+00:00"
+        },
+        {
+            "name": "wpfactory/wpfactory-ai",
+            "version": "1.8.0",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:wpcodefactory/wpfactory-ai.git",
+                "reference": "d31d3ed264f9ba95c06e52c7c5bf506b5e8a0e1e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/wpcodefactory/wpfactory-ai/zipball/d31d3ed264f9ba95c06e52c7c5bf506b5e8a0e1e",
+                "reference": "d31d3ed264f9ba95c06e52c7c5bf506b5e8a0e1e",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "wpfactory-ai.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "WPFactory AI for WordPress plugins: connect a site with an email code, call AI with WPFactory credits, balance, refunds and usage. The newest bundled copy loads.",
+            "homepage": "https://ai.wpfactory.com",
+            "time": "2026-11-26T07:08:34+00:00"
         },
         {
             "name": "wpfactory/wpfactory-cross-selling",
@@ -115,5 +145,5 @@
     "prefer-lowest": false,
     "platform": {},
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }

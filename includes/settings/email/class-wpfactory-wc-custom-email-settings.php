@@ -2,7 +2,7 @@
 /**
  * Custom Emails for WooCommerce - Email Settings Class
  *
- * @version 3.7.3
+ * @version 4.0.0
  * @since   1.0.0
  *
  * @author  WPFactory
@@ -21,6 +21,14 @@ class WPFactory_WC_Custom_Email_Settings {
 	 * @since   3.1.2
 	 */
 	public $terms;
+
+	/**
+	 * trigger_titles.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $trigger_titles;
 
 	/**
 	 * Constructor.
@@ -117,7 +125,7 @@ class WPFactory_WC_Custom_Email_Settings {
 	/**
 	 * get_triggers.
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.0.0
 	 *
 	 * @todo    (dev) `alg_wc_ce_product_published_notification`: `woocommerce_new_product`?
@@ -125,7 +133,7 @@ class WPFactory_WC_Custom_Email_Settings {
 	 * @todo    (dev) `renewal`: `woocommerce_new_order_renewal_notification_wpfactory_wc_ce_any`?
 	 * @todo    (dev) `renewal`: only add if `WC_Subscriptions` class exist?
 	 */
-	function get_triggers() {
+	function get_triggers( $is_all = false ) {
 
 		// Init
 		$triggers = array(
@@ -226,8 +234,9 @@ class WPFactory_WC_Custom_Email_Settings {
 		$enabled_triggers       = array();
 		$all_trigger_groups     = wpfactory_wc_custom_emails()->core->get_trigger_groups();
 		$enabled_trigger_groups = get_option( 'alg_wc_custom_emails_enabled_trigger_groups', array( 'order_status', 'order_status_change', 'new_order', 'extra' ) );
+		$enabled_trigger_groups = ( $is_all ? array_keys( $triggers ) : ( is_array( $enabled_trigger_groups ) ? $enabled_trigger_groups : array() ) );
 		foreach ( $enabled_trigger_groups as $trigger_group ) {
-			$enabled_triggers[ $all_trigger_groups[ $trigger_group ] ] = $triggers[ $trigger_group ];
+			$enabled_triggers[ $all_trigger_groups[ $trigger_group ] ?? $trigger_group ] = ( $triggers[ $trigger_group ] ?? array() );
 		}
 
 		// Custom triggers
@@ -241,6 +250,77 @@ class WPFactory_WC_Custom_Email_Settings {
 		// Result
 		return $enabled_triggers;
 
+	}
+
+	/**
+	 * Get titles of triggers, also of the ones in groups that are turned off.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @param   array $triggers Triggers.
+	 *
+	 * @return  array Trigger => title.
+	 */
+	function get_trigger_titles( $triggers ) {
+		if ( ! isset( $this->trigger_titles ) ) {
+			$this->trigger_titles = array();
+			foreach ( $this->get_triggers( true ) as $group ) {
+				$this->trigger_titles += $group;
+			}
+		}
+		$titles = array();
+		foreach ( $triggers as $trigger ) {
+			$titles[ $trigger ] = ( $this->trigger_titles[ $trigger ] ?? $trigger );
+		}
+		return $titles;
+	}
+
+	/**
+	 * Get the triggers that are about a customer account.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @return  array
+	 */
+	function get_user_triggers() {
+		return array(
+			'woocommerce_created_customer_notification',
+			'woocommerce_after_save_address_validation_notification',
+			'alg_wc_ce_user_address_changed_notification',
+			'woocommerce_reset_password_notification',
+		);
+	}
+
+	/**
+	 * What are the triggers about?
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @param   array $triggers Triggers.
+	 *
+	 * @return  string `user` or `product` if all triggers are about it, `order` otherwise.
+	 */
+	function get_type( $triggers ) {
+		$triggers = array_filter( $triggers );
+		$types    = array(
+			'user'    => $this->get_user_triggers(),
+			'product' => array(
+				'woocommerce_low_stock_notification',
+				'woocommerce_no_stock_notification',
+				'woocommerce_product_on_backorder_notification',
+				'alg_wc_ce_product_published_notification',
+				'woocommerce_update_product_notification',
+			),
+		);
+		foreach ( $types as $type => $type_triggers ) {
+			if ( ! empty( $triggers ) && array() === array_diff( $triggers, $type_triggers ) ) {
+				return $type;
+			}
+		}
+		return 'order';
 	}
 
 	/**

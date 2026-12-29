@@ -7,7 +7,7 @@
  * Author: WPFactory
  * Author URI: https://wpfactory.com
  * Requires PHP: 7.4
- * Requires at least: 4.4
+ * Requires at least: 5.3
  * Text Domain: custom-emails-for-woocommerce
  * Domain Path: /langs
  * WC tested up to: 11.3

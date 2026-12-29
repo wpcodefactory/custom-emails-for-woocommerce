@@ -2,7 +2,7 @@
 /**
  * Custom Emails for WooCommerce - Admin Class
  *
- * @version 3.7.5
+ * @version 4.0.0
  * @since   1.0.0
  *
  * @author WPFactory
@@ -17,7 +17,7 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Admin' ) ) :
 	/**
 	 * WPFactory_WC_Custom_Emails_Admin class.
 	 *
-	 * @version 3.7.5
+	 * @version 4.0.0
 	 * @since   1.0.0
 	 */
 	class WPFactory_WC_Custom_Emails_Admin {
@@ -25,7 +25,7 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Admin' ) ) :
 		/**
 		 * Constructor.
 		 *
-		 * @version 3.7.3
+		 * @version 4.0.0
 		 * @since   1.0.0
 		 */
 		public function __construct() {
@@ -134,9 +134,10 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Admin' ) ) :
 				'wp_loaded',
 				array( $this, 'unschedule_email' )
 			);
+			// Message after a link was clicked.
 			add_action(
-				'admin_enqueue_scripts',
-				array( $this, 'unschedule_email_confirm_js' )
+				'admin_notices',
+				array( $this, 'show_notice' )
 			);
 
 			// Shortcode dropdown CSS.
@@ -178,143 +179,83 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Admin' ) ) :
 		}
 
 		/**
-		 * Unschedule email confirm JS.
+		 * Unschedule email.
 		 *
-		 * @version 3.7.3
+		 * @version 4.0.0
 		 * @since   1.9.5
 		 */
-		public function unschedule_email_confirm_js() {
-			if (
-				! $this->is_current_screen( 'woocommerce_page_wc-settings' ) ||
-				! isset( $_GET['tab'], $_GET['section'] ) || // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				'wpfactory_wc_custom_emails' !== $_GET['tab'] || // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				'scheduled' !== $_GET['section'] // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			) {
+		public function unschedule_email() {
+			if ( ! isset( $_GET['wpfactory_wc_ce_unschedule'], $_GET['_wpnonce'] ) ) {
 				return;
 			}
-
-			$min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
-			wp_enqueue_script(
-				'wpfactory-wc-custom-emails-scheduled',
-				wpfactory_wc_custom_emails()->plugin_url() . '/assets/js/wpfactory-wc-custom-emails-scheduled' . $min . '.js',
-				array( 'jquery' ),
-				wpfactory_wc_custom_emails()->version,
-				true
-			);
-
-			wp_localize_script(
-				'wpfactory-wc-custom-emails-scheduled',
-				'wpfactoryWCCustomEmailsScheduled',
-				array(
-					'unscheduleMessage' => __( 'Are you sure?', 'custom-emails-for-woocommerce' ),
-				)
+			$this->check_link( 'wpfactory_wc_ce_unschedule' );
+			$job = wpfactory_wc_custom_emails()->core->unschedule_email( sanitize_key( $_GET['wpfactory_wc_ce_unschedule'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$this->redirect(
+				(
+					$job ?
+					__( 'The email will not be sent.', 'custom-emails-for-woocommerce' ) :
+					__( 'This email is not in the list anymore.', 'custom-emails-for-woocommerce' )
+				),
+				( $job ? 'success' : 'warning' )
 			);
 		}
 
 		/**
-		 * Unschedule email.
+		 * Check the user and the nonce of a link.
 		 *
-		 * @version 3.7.3
-		 * @since   1.9.5
+		 * @version 4.0.0
+		 * @since   4.0.0
 		 *
-		 * @todo (dev) Add success/error notice.
-		 * @todo (dev) Code refactoring: `function unschedule_single() {}`?
+		 * @param string $action Nonce action.
 		 */
-		public function unschedule_email() {
-			if ( isset( $_REQUEST['wpfactory_wc_ce_unscheduler'], $_REQUEST['_wpnonce'] ) ) {
-
-				if ( ! current_user_can( 'manage_woocommerce' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown
-					wp_die( esc_html__( 'Invalid user role.', 'custom-emails-for-woocommerce' ) );
-				}
-
-				if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) ) ) {
-					wp_die( esc_html__( 'Invalid nonce.', 'custom-emails-for-woocommerce' ) );
-				}
-
-				$unscheduler = sanitize_text_field( wp_unslash( $_REQUEST['wpfactory_wc_ce_unscheduler'] ) );
-
-				if ( 'wp_cron' === $unscheduler ) {
-					if (
-						isset(
-							$_REQUEST['wpfactory_wc_ce_unschedule_class'],
-							$_REQUEST['wpfactory_wc_ce_unschedule_object_id'],
-							$_REQUEST['wpfactory_wc_ce_unschedule_time']
-						)
-					) {
-						// WP Cron.
-						$class     = sanitize_text_field( wp_unslash( $_REQUEST['wpfactory_wc_ce_unschedule_class'] ) );
-						$object_id = intval( $_REQUEST['wpfactory_wc_ce_unschedule_object_id'] );
-						$time      = intval( $_REQUEST['wpfactory_wc_ce_unschedule_time'] );
-
-						$res = wp_unschedule_event(
-							$time,
-							'wpfactory_wc_custom_emails_send_email',
-							array( $class, $object_id )
-						);
-
-						if (
-							true !== $res &&
-							wp_next_scheduled(
-								'alg_wc_custom_emails_send_email',
-								array( $class, $object_id )
-							)
-						) {
-							/**
-							 * Attempt to unschedule the deprecated action.
-							 *
-							 * @deprecated since 3.7.3, use `wpfactory_wc_custom_emails_send_email`
-							 */
-							wp_unschedule_event(
-								$time,
-								'alg_wc_custom_emails_send_email',
-								array( $class, $object_id )
-							);
-						}
-
-						wp_safe_redirect(
-							remove_query_arg(
-								array(
-									'wpfactory_wc_ce_unschedule_class',
-									'wpfactory_wc_ce_unschedule_object_id',
-									'wpfactory_wc_ce_unschedule_time',
-									'wpfactory_wc_ce_unscheduler',
-									'_wpnonce',
-								)
-							)
-						);
-						exit;
-					}
-				} elseif ( 'as' === $unscheduler ) {
-					if ( isset( $_REQUEST['wpfactory_wc_ce_unschedule_action_id'] ) ) {
-						// Action Scheduler.
-						$action_id = intval( $_REQUEST['wpfactory_wc_ce_unschedule_action_id'] );
-						try {
-							ActionScheduler::store()->cancel_action( $action_id );
-						} catch ( Exception $exception ) {
-							ActionScheduler::logger()->log(
-								$action_id,
-								sprintf(
-									/* translators: %1$s is the name of the hook to be cancelled, %2$s is the exception message. */
-									__( 'Caught exception while cancelling action "%1$s": %2$s', 'custom-emails-for-woocommerce' ),
-									'wpfactory_wc_custom_emails_send_email',
-									$exception->getMessage()
-								)
-							);
-						}
-
-						wp_safe_redirect(
-							remove_query_arg(
-								array(
-									'wpfactory_wc_ce_unschedule_action_id',
-									'wpfactory_wc_ce_unscheduler',
-									'_wpnonce',
-								)
-							)
-						);
-						exit;
-					}
-				}
+		public function check_link( $action ) {
+			if ( ! current_user_can( 'manage_woocommerce' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown
+				wp_die( esc_html__( 'Invalid user role.', 'custom-emails-for-woocommerce' ) );
 			}
+			if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), $action ) ) {
+				wp_die( esc_html__( 'Invalid nonce.', 'custom-emails-for-woocommerce' ) );
+			}
+		}
+
+		/**
+		 * Go back to the page without the parameters of the link, and show a message there.
+		 *
+		 * @version 4.0.0
+		 * @since   4.0.0
+		 *
+		 * @param string $message Message.
+		 * @param string $type    `success`, `warning` or `error`.
+		 * @param string $url     Optional other page.
+		 */
+		public function redirect( $message, $type = 'success', $url = '' ) {
+			set_transient( 'wpfactory_wc_ce_notice_' . get_current_user_id(), array( $message, $type ), MINUTE_IN_SECONDS );
+			if ( '' === $url ) {
+				$remove = array( '_wpnonce' );
+				foreach ( array_keys( $_GET ) as $key ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+					if ( 0 === strpos( $key, 'wpfactory_wc_ce_' ) ) {
+						$remove[] = $key;
+					}
+				}
+				$url = remove_query_arg( $remove );
+			}
+			wp_safe_redirect( $url );
+			exit;
+		}
+
+		/**
+		 * Show the message of `redirect()`.
+		 *
+		 * @version 4.0.0
+		 * @since   4.0.0
+		 */
+		public function show_notice() {
+			$key    = 'wpfactory_wc_ce_notice_' . get_current_user_id();
+			$notice = get_transient( $key );
+			if ( ! is_array( $notice ) ) {
+				return;
+			}
+			delete_transient( $key );
+			echo '<div class="notice notice-' . esc_attr( $notice[1] ) . ' is-dismissible"><p>' . esc_html( $notice[0] ) . '</p></div>';
 		}
 
 		/**
@@ -383,7 +324,7 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Admin' ) ) :
 		/**
 		 * Do order actions bulk.
 		 *
-		 * @version 3.7.3
+		 * @version 4.0.0
 		 * @since   1.2.1
 		 *
 		 * @param string $redirect_to The redirect URL.
@@ -394,71 +335,107 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Admin' ) ) :
 		 */
 		public function do_order_actions_bulk( $redirect_to, $action, $post_ids ) {
 			if ( 'wpfactory_wc_send_email_custom' === $action ) {
-				foreach ( $post_ids as $post_id ) {
-					$order = wc_get_order( $post_id );
-					$this->send_order_email(
-						'WPFactory_WC_Custom_Email',
-						$order,
-						__( 'bulk actions', 'custom-emails-for-woocommerce' )
-					);
-				}
-				$redirect_to = add_query_arg(
-					array(
-						'wpfactory_wc_send_email_custom_count' => count( $post_ids ),
-						'wpfactory_wc_send_email_custom_num'   => '1',
-					),
-					$redirect_to
-				);
+				$redirect_to = $this->send_bulk( $redirect_to, 'WPFactory_WC_Custom_Email', 1, $post_ids );
 			}
 			return $redirect_to;
 		}
 
 		/**
+		 * Send an email for many orders.
+		 *
+		 * @version 4.0.0
+		 * @since   4.0.0
+		 *
+		 * @param string $redirect_to The redirect URL.
+		 * @param string $email       The email class name.
+		 * @param int    $email_id    The email ID.
+		 * @param array  $order_ids   The order IDs.
+		 *
+		 * @return string The redirect URL with the result.
+		 */
+		public function send_bulk( $redirect_to, $email, $email_id, $order_ids ) {
+			$sent = 0;
+			foreach ( $order_ids as $order_id ) {
+				$status = $this->send_order_email(
+					$email,
+					wc_get_order( $order_id ),
+					__( 'bulk actions', 'custom-emails-for-woocommerce' )
+				);
+				if ( 'sent' === $status ) {
+					$sent++;
+				}
+			}
+			return add_query_arg(
+				array(
+					'wpfactory_wc_send_email_custom_count'   => $sent,
+					'wpfactory_wc_send_email_custom_skipped' => count( $order_ids ) - $sent,
+					'wpfactory_wc_send_email_custom_num'     => $email_id,
+				),
+				$redirect_to
+			);
+		}
+
+		/**
 		 * Bulk action admin notice.
 		 *
-		 * @version 3.7.3
+		 * @version 4.0.0
 		 * @since   1.2.1
 		 */
 		public function bulk_action_admin_notice() {
-			if (
-				isset(
-					$_REQUEST['wpfactory_wc_send_email_custom_count'], // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-					$_REQUEST['wpfactory_wc_send_email_custom_num'] // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				)
-			) {
-				$email = apply_filters(
-					'wpfactory_wc_custom_emails_class',
-					'WPFactory_WC_Custom_Email',
-					intval( $_REQUEST['wpfactory_wc_send_email_custom_num'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				);
-				$count = intval( $_REQUEST['wpfactory_wc_send_email_custom_count'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				echo '<div class="notice notice-success is-dismissible"><p>' .
-					sprintf(
-						/* Translators: %1$s: Custom email title, %2$d: Number of orders. */
-						esc_html__( 'Emails: "%1$s" sent for %2$d orders.', 'custom-emails-for-woocommerce' ),
-						esc_html( WC()->mailer()->emails[ $email ]->get_title() ),
-						$count // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					) .
-				'</p></div>';
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended
+			if ( ! isset( $_REQUEST['wpfactory_wc_send_email_custom_count'], $_REQUEST['wpfactory_wc_send_email_custom_num'] ) ) {
+				return;
 			}
+			$email   = apply_filters(
+				'wpfactory_wc_custom_emails_class',
+				'WPFactory_WC_Custom_Email',
+				intval( $_REQUEST['wpfactory_wc_send_email_custom_num'] )
+			);
+			$sent    = intval( $_REQUEST['wpfactory_wc_send_email_custom_count'] );
+			$skipped = intval( $_REQUEST['wpfactory_wc_send_email_custom_skipped'] ?? 0 );
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
+			$emails = WC()->mailer()->emails;
+			if ( ! isset( $emails[ $email ] ) ) {
+				return;
+			}
+			$messages = array();
+			if ( $sent > 0 || $skipped <= 0 ) {
+				$messages[] = sprintf(
+					/* Translators: %1$s: Custom email title, %2$d: Number of orders. */
+					_n( 'Emails: "%1$s" sent for %2$d order.', 'Emails: "%1$s" sent for %2$d orders.', $sent, 'custom-emails-for-woocommerce' ),
+					$emails[ $email ]->get_title(),
+					$sent
+				);
+			}
+			if ( $skipped > 0 ) {
+				$messages[] = sprintf(
+					/* Translators: %1$s: Custom email title, %2$d: Number of orders. */
+					_n( 'Emails: "%1$s" was not sent for %2$d order. Its settings page shows the reason under "Why was this not sent?".', 'Emails: "%1$s" was not sent for %2$d orders. Its settings page shows the reason under "Why was this not sent?".', $skipped, 'custom-emails-for-woocommerce' ),
+					$emails[ $email ]->get_title(),
+					$skipped
+				);
+			}
+			echo '<div class="notice notice-' . ( $skipped > 0 ? 'warning' : 'success' ) . ' is-dismissible"><p>' .
+				implode( '<br>', array_map( 'esc_html', $messages ) ) . // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			'</p></div>';
 		}
 
 		/**
 		 * Send order email.
 		 *
-		 * @version 3.7.3
+		 * @version 4.0.0
 		 * @since   1.0.0
 		 *
 		 * @param string   $email The email class name.
 		 * @param WC_Order $order The order object.
 		 * @param string   $note  The note for the email.
 		 *
-		 * @return void
+		 * @return string Result, see `WPFactory_WC_Custom_Email::wpfactory_wc_ce_send_email()`.
 		 *
 		 * @todo (dev) Remove this?
 		 */
 		public function send_order_email( $email, $order, $note ) {
-			wpfactory_wc_custom_emails()->core->send_email( $email, $order->get_id(), $note );
+			return ( $order ? wpfactory_wc_custom_emails()->core->send_email( $email, $order->get_id(), $note ) : '' );
 		}
 
 		/**

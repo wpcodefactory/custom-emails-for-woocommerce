@@ -2,7 +2,7 @@
 /**
  * Custom Emails for WooCommerce - Scheduled Section Settings
  *
- * @version 3.7.3
+ * @version 4.0.0
  * @since   1.3.0
  *
  * @author  WPFactory
@@ -13,14 +13,6 @@ defined( 'ABSPATH' ) || exit;
 if ( ! class_exists( 'WPFactory_WC_Custom_Emails_Settings_Scheduled' ) ) :
 
 class WPFactory_WC_Custom_Emails_Settings_Scheduled extends WPFactory_WC_Custom_Emails_Settings_Section {
-
-	/**
-	 * email_titles.
-	 *
-	 * @version 2.7.0
-	 * @since   2.7.0
-	 */
-	public $email_titles;
 
 	/**
 	 * Constructor.
@@ -35,218 +27,95 @@ class WPFactory_WC_Custom_Emails_Settings_Scheduled extends WPFactory_WC_Custom_
 	}
 
 	/**
-	 * get_unschedule_button_html
+	 * Get what the email is about, with a link.
 	 *
-	 * @version 3.7.3
-	 * @since   1.9.5
-	 */
-	function get_unschedule_button_html( $url ) {
-		return sprintf(
-			'<a href="%s" title="%s" class="%s">%s</a>',
-			$url,
-			esc_html__( 'Cancel', 'custom-emails-for-woocommerce' ),
-			'wpfactory-wc-custom-emails-unschedule',
-			'<span class="dashicons dashicons-trash"></span>'
-		);
-	}
-
-	/**
-	 * get_unschedule_button_html_wp_cron.
+	 * @version 4.0.0
+	 * @since   4.0.0
 	 *
-	 * @version 3.7.3
-	 * @since   2.7.0
-	 */
-	function get_unschedule_button_html_wp_cron( $class, $object_id, $timestamp ) {
-		$url = wp_nonce_url( add_query_arg( array(
-			'wpfactory_wc_ce_unschedule_class'     => $class,
-			'wpfactory_wc_ce_unschedule_object_id' => $object_id,
-			'wpfactory_wc_ce_unschedule_time'      => $timestamp,
-			'wpfactory_wc_ce_unscheduler'          => 'wp_cron',
-		) ) );
-		return $this->get_unschedule_button_html( $url );
-	}
-
-	/**
-	 * get_unschedule_button_html_as.
+	 * @param   mixed  $object_id Object ID.
+	 * @param   string $type      `order`, `user`, `product` or empty.
 	 *
-	 * @version 3.7.3
-	 * @since   2.7.0
+	 * @return  string Escaped HTML.
 	 */
-	function get_unschedule_button_html_as( $action_id ) {
-		$url = wp_nonce_url( add_query_arg( array(
-			'wpfactory_wc_ce_unschedule_action_id' => $action_id,
-			'wpfactory_wc_ce_unscheduler'          => 'as',
-		) ) );
-		return $this->get_unschedule_button_html( $url );
-	}
-
-	/**
-	 * get_email_title_from_class.
-	 *
-	 * @version 3.7.3
-	 * @since   2.7.0
-	 */
-	function get_email_title_from_class( $class ) {
-		$id = $class;
-
-		/**
-		 * Remove legacy class name
-		 *
-		 * @deprecated since 3.7.3, use `WPFactory_WC_Custom_Email`
-		 */
-		$id = str_replace( 'Alg_WC_Custom_Email', '', $id );
-
-		// Remove class name
-		$id = str_replace( 'WPFactory_WC_Custom_Email', '', $id );
-
-		// Remove underscore
-		$id = str_replace( '_', '', $id );
-
-		// Get ID
-		$id = ( ! empty( $id ) ? $id : 1 );
-
-		// All email titles
-		if ( ! isset( $this->email_titles ) ) {
-			$this->email_titles = get_option( 'alg_wc_custom_emails_titles', array() );
+	static function get_object_html( $object_id, $type ) {
+		if ( ! is_numeric( $object_id ) || ! $object_id ) {
+			return ( is_scalar( $object_id ) && $object_id ? esc_html( $object_id ) : '' );
 		}
-
-		// Email title
-		return (
-			$this->email_titles[ $id ] ??
-			(
-				1 == $id ?
-				__( 'Custom email', 'custom-emails-for-woocommerce' ) :
-				sprintf(
-					/* Translators: %d: Email ID. */
-					__( 'Custom email #%d', 'custom-emails-for-woocommerce' ),
-					$id
-				)
-			)
-		);
+		$url = '';
+		if ( 'user' === $type ) {
+			$user = get_user_by( 'id', $object_id );
+			/* Translators: %s: User name or ID. */
+			$title = sprintf( __( 'Customer %s', 'custom-emails-for-woocommerce' ), ( $user ? $user->display_name : '#' . $object_id ) );
+			$url   = ( $user ? get_edit_user_link( $user->ID ) : '' );
+		} elseif ( 'product' !== $type && is_a( ( $order = wc_get_order( $object_id ) ), 'WC_Order' ) ) {
+			/* Translators: %s: Order number. */
+			$title = sprintf( __( 'Order %s', 'custom-emails-for-woocommerce' ), $order->get_order_number() );
+			$url   = $order->get_edit_order_url();
+		} elseif ( ( $product = wc_get_product( $object_id ) ) ) {
+			$title = $product->get_name();
+			$url   = get_edit_post_link( $product->get_parent_id() ? $product->get_parent_id() : $product->get_id(), 'raw' );
+		} else {
+			$title = '#' . $object_id;
+		}
+		return ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>' : esc_html( $title ) );
 	}
 
 	/**
-	 * get_formatted_local_time.
+	 * Get the list.
 	 *
-	 * @version 2.7.0
-	 * @since   2.7.0
-	 */
-	function get_formatted_local_time( $timestamp ) {
-		$local_time = $timestamp + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
-		return date_i18n( 'Y-m-d H:i:s', $local_time );
-	}
-
-	/**
-	 * get_delayed_emails_info.
-	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.3.0
 	 *
-	 * @todo    (dev) better solution instead of `_get_cron_array()`?
-	 * @todo    (desc) better desc: "No scheduled emails found ..."
-	 * @todo    (dev) `human_time_diff()`
-	 * @todo    (feature) add "send now" buttons?
+	 * @return  string Escaped HTML.
 	 */
 	function get_delayed_emails_info() {
-
-		$result = array();
-
-		$hooks = array(
-			'alg_wc_custom_emails_send_email', // @deprecated since 3.7.3, use `wpfactory_wc_custom_emails_send_email`
-			'wpfactory_wc_custom_emails_send_email',
-		);
-
-		// WP Cron
-		$crons = _get_cron_array();
-		if ( ! empty( $crons ) ) {
-			foreach ( $crons as $timestamp => $cron ) {
-				foreach ( $hooks as $hook ) {
-					if ( isset( $cron[ $hook ] ) ) {
-						foreach ( $cron[ $hook ] as $_cron ) {
-							if ( 2 == count( $_cron['args'] ) ) {
-								$class     = $_cron['args'][0];
-								$object_id = $_cron['args'][1];
-								$result[] = sprintf(
-									'<td>%s</td><td>%s</td><td>%s</td><td>%s</td>',
-									$this->get_email_title_from_class( $class ),
-									$this->get_formatted_local_time( $timestamp ),
-									( is_scalar( $object_id ) ? $object_id : '' ),
-									(
-										is_scalar( $object_id ) ?
-										$this->get_unschedule_button_html_wp_cron(
-											$class,
-											$object_id,
-											$timestamp
-										) :
-										''
-									)
-								);
-							}
-						}
-					}
-				}
-			}
+		$core   = wpfactory_wc_custom_emails()->core;
+		$jobs   = $core->get_scheduled_emails();
+		$emails = WC()->mailer()->get_emails();
+		$format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+		if ( empty( $jobs ) ) {
+			return '<p>' . esc_html__( 'No emails are waiting. Emails with a "Delay" are listed here until they are sent.', 'custom-emails-for-woocommerce' ) . '</p>';
 		}
-
-		// Action Scheduler
-		foreach ( $hooks as $hook ) {
-			$scheduled_actions = as_get_scheduled_actions( array(
-				'hook'     => $hook,
-				'per_page' => -1,
-				'status'   => ActionScheduler_Store::STATUS_PENDING,
-			) );
-			if ( ! empty( $scheduled_actions ) ) {
-				foreach ( $scheduled_actions as $scheduled_action_id => $scheduled_action ) {
-					$args = $scheduled_action->get_args();
-					if ( 2 == count( $args ) ) {
-						$class     = $args[0];
-						$object_id = $args[1];
-						$result[] = sprintf(
-							'<td>%s</td><td>%s</td><td>%s</td><td>%s</td>',
-							$this->get_email_title_from_class( $class ),
-							$this->get_formatted_local_time( $scheduled_action->get_schedule()->get_date()->getTimestamp() ),
-							( is_scalar( $object_id ) ? $object_id : '' ),
-							$this->get_unschedule_button_html_as( $scheduled_action_id )
-						);
-					}
-				}
+		$rows = '';
+		foreach ( $jobs as $job ) {
+			$title   = $core->email_settings->get_title( $job['email_id'] );
+			$is_gone = ! isset( $emails[ $job['class'] ] );
+			$type    = $job['type'];
+			if ( '' === $type && ! $is_gone && 'user' === $emails[ $job['class'] ]->wpfactory_wc_ce_get_type() ) {
+				$type = 'user';
 			}
+			$url      = wp_nonce_url( add_query_arg( 'wpfactory_wc_ce_unschedule', $job['key'], WPFactory_WC_Custom_Emails_Admin_Page::get_url( 'scheduled' ) ), 'wpfactory_wc_ce_unschedule' );
+			$actions  = ( $is_gone ? '' : apply_filters( 'wpfactory_wc_custom_emails_scheduled_actions', '', $job ) );
+			$actions .= '<a class="button wpfactory-wc-ce-confirm" data-confirm="' . esc_attr__( 'This email will not be sent. Continue?', 'custom-emails-for-woocommerce' ) . '" href="' . esc_url( $url ) . '">' . esc_html__( 'Cancel', 'custom-emails-for-woocommerce' ) . '</a>';
+			$rows    .= '<tr>' .
+				'<td class="is-title">' .
+					( $is_gone ? esc_html( $title ) . '<br><small>' . esc_html__( 'This email was removed, so it will not be sent.', 'custom-emails-for-woocommerce' ) . '</small>' :
+					'<a href="' . esc_url( WPFactory_WC_Custom_Emails_Admin_Page::get_email_url( $job['email_id'] ) ) . '">' . esc_html( $title ) . '</a>' ) .
+				'</td>' .
+				'<td data-label="' . esc_attr__( 'Date', 'custom-emails-for-woocommerce' ) . '">' . esc_html( wp_date( $format, $job['time'] ) ) .
+					( $job['time'] < time() ? '<br><small>' . esc_html__( 'Due now', 'custom-emails-for-woocommerce' ) . '</small>' : '' ) .
+				'</td>' .
+				'<td data-label="' . esc_attr__( 'About', 'custom-emails-for-woocommerce' ) . '">' . self::get_object_html( $job['object_id'], $type ) . '</td>' .
+				'<td class="is-actions">' . $actions . '</td>' .
+			'</tr>';
 		}
-
-		// Results
-		if ( empty( $result ) ) {
-
-			return '<p><em>' . __( 'No scheduled emails found.', 'custom-emails-for-woocommerce' ) . '</em></p>';
-
-		} else {
-
-			return '<table class="widefat striped"><tbody>' .
-				'<tr>' .
-					'<th>' . __( 'Email', 'custom-emails-for-woocommerce' ) . '</th>' .
-					'<th>' . __( 'Date', 'custom-emails-for-woocommerce' ) . '</th>' .
-					'<th>' .
-						__( 'Object ID', 'custom-emails-for-woocommerce' ) . ' ' .
-						wc_help_tip( __( 'E.g., order ID.', 'custom-emails-for-woocommerce' ) ) .
-					'</th>' .
-					'<th></th>' .
-				'</tr>' .
-				'<tr>' . implode( '</tr><tr>', $result ) . '</tr>' .
-			'</tbody></table>' .
-			'<p><a href="">' . __( 'Refresh list', 'custom-emails-for-woocommerce' ) . '</a></p>' .
-			'<p>' . sprintf(
+		return '<table class="wpfactory-wc-ce-list"><thead><tr>' .
+				'<th>' . esc_html__( 'Email', 'custom-emails-for-woocommerce' ) . '</th>' .
+				'<th>' . esc_html__( 'Date', 'custom-emails-for-woocommerce' ) . '</th>' .
+				'<th>' . esc_html__( 'About', 'custom-emails-for-woocommerce' ) . '</th>' .
+				'<th></th>' .
+			'</tr></thead><tbody>' . $rows . '</tbody></table>' .
+			'<p class="description">' . esc_html( sprintf(
 				/* Translators: %s: Time. */
 				__( 'Current time: %s', 'custom-emails-for-woocommerce' ),
-				date_i18n( 'Y-m-d H:i:s', current_time( 'timestamp' ) )
-			) . '</p>';
-
-		}
-
+				wp_date( $format )
+			) ) . '</p>';
 	}
 
 	/**
 	 * get_settings.
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.3.0
 	 */
 	function get_settings() {
@@ -255,7 +124,10 @@ class WPFactory_WC_Custom_Emails_Settings_Scheduled extends WPFactory_WC_Custom_
 				'title' => __( 'Scheduled Emails', 'custom-emails-for-woocommerce' ),
 				'type'  => 'title',
 				'id'    => 'wpfactory_wc_custom_emails_scheduled',
-				'desc'  => $this->get_delayed_emails_info(),
+			),
+			array(
+				'type'     => 'wpfactory_wc_ce_html',
+				'callback' => array( $this, 'get_delayed_emails_info' ),
 			),
 			array(
 				'type'  => 'sectionend',

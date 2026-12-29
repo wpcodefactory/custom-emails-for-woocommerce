@@ -2,7 +2,7 @@
 /**
  * Custom Emails for WooCommerce - Email Settings - Fields
  *
- * @version 3.7.3
+ * @version 4.0.0
  * @since   3.0.0
  *
  * @author  WPFactory
@@ -95,6 +95,22 @@ $fields = array_merge( $fields, array(
 		'default'     => '',
 		'css'         => 'width:100%;',
 	),
+	'alg_wc_ce_cc' => array(
+		'title'       => __( 'Cc', 'custom-emails-for-woocommerce' ),
+		'type'        => 'text',
+		'desc_tip'    => __( 'Email addresses that get a copy, comma separated. All recipients can see them.', 'custom-emails-for-woocommerce' ),
+		'placeholder' => '',
+		'default'     => '',
+		'css'         => 'width:100%;',
+	),
+	'alg_wc_ce_bcc' => array(
+		'title'       => __( 'Bcc', 'custom-emails-for-woocommerce' ),
+		'type'        => 'text',
+		'desc_tip'    => __( 'Email addresses that get a hidden copy, comma separated.', 'custom-emails-for-woocommerce' ),
+		'placeholder' => '',
+		'default'     => '',
+		'css'         => 'width:100%;',
+	),
 	'subject' => array(
 		'title'       => __( 'Subject', 'custom-emails-for-woocommerce' ),
 		'type'        => 'text',
@@ -136,16 +152,7 @@ $fields = array_merge( $fields, array(
 		'class'       => 'wpfactory-wc-ce-shortcode-field',
 		'desc_tip'    => __( 'Please make sure content is not empty.', 'custom-emails-for-woocommerce' ),
 		'description' => (
-			$this->get_placeholder_text() . '<br>' .
-			sprintf(
-				/* Translators: %s: "Send email" option title. */
-				__( 'You can test this email by opening some order\'s admin edit page, and selecting "%s" in "Order actions".', 'custom-emails-for-woocommerce' ),
-				sprintf(
-					/* Translators: %s: Custom email title. */
-					__( 'Send email: %s', 'custom-emails-for-woocommerce' ),
-					$email->get_title()
-				)
-			) .
+			$this->get_placeholder_text() .
 			'<p>' .
 				'<a class="button" href="#" id="wpfactory_wc_custom_emails_content_template_0">' . __( 'Default content', 'custom-emails-for-woocommerce' ) . '</a>' .
 			'</p>'

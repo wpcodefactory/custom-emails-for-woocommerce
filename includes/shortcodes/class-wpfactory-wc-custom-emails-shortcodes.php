@@ -2,7 +2,7 @@
 /**
  * Custom Emails for WooCommerce - Shortcodes Class
  *
- * @version 3.7.3
+ * @version 4.0.0
  * @since   1.0.0
  *
  * @author  WPFactory
@@ -120,6 +120,207 @@ class WPFactory_WC_Custom_Emails_Shortcodes {
 			add_shortcode( $prefix . $shortcode, array( $this, $shortcode ) );
 		}
 
+	}
+
+	/**
+	 * Shortcodes that are added only while an email is being filled in, i.e., they cannot clash with shortcodes of other plugins on the pages of the store.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $extra_shortcodes = array(
+		'order_items_list',
+		'order_item_review_links',
+		'product_name',
+		'product_sku',
+		'product_stock_quantity',
+		'product_url',
+		'product_edit_url',
+	);
+
+	/**
+	 * Is it a preview or a test? Nothing is created then, e.g., coupons.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $is_test = false;
+
+	/**
+	 * Is it the text part of a "Multipart" email?
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $is_plain_part = false;
+
+	/**
+	 * Coupons created in this request, so both parts of a "Multipart" email have the same code.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $coupons = array();
+
+	/**
+	 * Add shortcodes for the current email. Returns the added ones.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function add_extra_shortcodes() {
+		$added  = array();
+		$prefix = apply_filters( 'wpfactory_wc_custom_emails_shortcode_prefix', '' );
+		foreach ( $this->extra_shortcodes as $shortcode ) {
+			if ( ! shortcode_exists( $prefix . $shortcode ) ) {
+				add_shortcode( $prefix . $shortcode, array( $this, $shortcode ) );
+				$added[] = $prefix . $shortcode;
+			}
+		}
+		return $added;
+	}
+
+	/**
+	 * Should the shortcode return plain text?
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function is_plain_text( $atts ) {
+		return ( isset( $atts['plain_text'] ) ? filter_var( $atts['plain_text'], FILTER_VALIDATE_BOOLEAN ) : $this->is_plain_part );
+	}
+
+	/**
+	 * Get list, as HTML or as plain text.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function get_list( $items, $is_plain, $atts ) {
+		if ( empty( $items ) ) {
+			return '';
+		}
+		return $this->return_shortcode(
+			(
+				$is_plain ?
+				'- ' . implode( "\n- ", $items ) :
+				'<ul><li>' . implode( '</li><li>', $items ) . '</li></ul>'
+			),
+			$atts
+		);
+	}
+
+	/**
+	 * List of the products in the order, without prices, e.g., for a supplier.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function order_items_list( $atts, $content = '' ) {
+		if ( ! $this->order ) {
+			return '';
+		}
+		$items = array();
+		foreach ( $this->order->get_items() as $item ) {
+			$product = ( is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : false );
+			$sku     = ( $product ? $product->get_sku() : '' );
+			$meta    = wc_display_item_meta(
+				$item,
+				array(
+					'before'       => ', ',
+					'after'        => '',
+					'separator'    => ', ',
+					'echo'         => false,
+					'autop'        => false,
+					'label_before' => '',
+					'label_after'  => ': ',
+				)
+			);
+			$items[] = sprintf(
+				/* Translators: %1$s: Quantity, %2$s: Product name. */
+				__( '%1$s x %2$s', 'custom-emails-for-woocommerce' ),
+				$item->get_quantity(),
+				esc_html( $item->get_name() )
+			) .
+			( '' !== $sku ? ' (' . esc_html( $sku ) . ')' : '' ) .
+			wp_strip_all_tags( $meta );
+		}
+		return $this->get_list( $items, $this->is_plain_text( $atts ), $atts );
+	}
+
+	/**
+	 * List of links to the reviews of the ordered products.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function order_item_review_links( $atts, $content = '' ) {
+		if ( ! $this->order ) {
+			return '';
+		}
+		$is_plain = $this->is_plain_text( $atts );
+		$items    = array();
+		foreach ( $this->order->get_items() as $item ) {
+			$product = ( is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : false );
+			$product = ( $product && $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : $product );
+			if ( ! $product || ! $product->is_visible() || ! $product->get_reviews_allowed() ) {
+				continue;
+			}
+			$url  = $product->get_permalink() . '#reviews';
+			$name = esc_html( $product->get_name() );
+			$items[ $product->get_id() ] = ( $is_plain ? $name . ': ' . esc_url_raw( $url ) : '<a href="' . esc_url( $url ) . '">' . $name . '</a>' );
+		}
+		return $this->get_list( $items, $is_plain, $atts );
+	}
+
+	/**
+	 * product_name.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function product_name( $atts, $content = '' ) {
+		return ( $this->product ? $this->return_shortcode( $this->product->get_name(), $atts ) : '' );
+	}
+
+	/**
+	 * product_sku.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function product_sku( $atts, $content = '' ) {
+		return ( $this->product ? $this->return_shortcode( $this->product->get_sku(), $atts ) : '' );
+	}
+
+	/**
+	 * product_stock_quantity.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function product_stock_quantity( $atts, $content = '' ) {
+		return ( $this->product ? $this->return_shortcode( (string) $this->product->get_stock_quantity(), $atts ) : '' );
+	}
+
+	/**
+	 * product_url.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function product_url( $atts, $content = '' ) {
+		return ( $this->product ? $this->return_shortcode( $this->product->get_permalink(), $atts ) : '' );
+	}
+
+	/**
+	 * product_edit_url.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	function product_edit_url( $atts, $content = '' ) {
+		return ( $this->product ? $this->return_shortcode( admin_url( 'post.php?action=edit&post=' . ( $this->product->get_parent_id() ? $this->product->get_parent_id() : $this->product->get_id() ) ), $atts ) : '' );
 	}
 
 	/**
@@ -252,7 +453,7 @@ class WPFactory_WC_Custom_Emails_Shortcodes {
 	/**
 	 * generate_coupon_code.
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.1.0
 	 *
 	 * @todo    (v3.7.3) use `esc_html()` instead of `wp_kses_post()`?
@@ -265,9 +466,22 @@ class WPFactory_WC_Custom_Emails_Shortcodes {
 		if ( ! $this->user || ! isset( $atts['amount'] ) ) {
 			return '';
 		}
+		// Preview or test
+		if ( $this->is_test ) {
+			return 'EXAMPLE-CODE';
+		}
+		// Already created for this email
+		$cache_key = md5( wp_json_encode( array( $this->user->ID, ( $this->email ? $this->email->id : '' ), $atts ) ) );
+		if ( isset( $this->coupons[ $cache_key ] ) ) {
+			return $this->coupons[ $cache_key ];
+		}
 		// Values
 		$coupon_code   = $this->user->first_name;
 		$coupon_amount = $atts['amount'];
+		if ( '' === (string) $coupon_code || wpfactory_wc_custom_emails()->core->is_improved() ) {
+			// Not easy to guess
+			$coupon_code = ltrim( $coupon_code . '-' . strtoupper( wp_generate_password( 8, false ) ), '-' );
+		}
 		// Generate valid code
 		$i = 0;
 		$coupon = new WC_Coupon( $coupon_code );
@@ -307,7 +521,8 @@ class WPFactory_WC_Custom_Emails_Shortcodes {
 			foreach ( $data as $key => $value ) {
 				update_post_meta( $coupon_id, $key, $value );
 			}
-			return wp_kses_post( $coupon_code );
+			$this->coupons[ $cache_key ] = wp_kses_post( $coupon_code );
+			return $this->coupons[ $cache_key ];
 		} else {
 			return '';
 		}
@@ -908,7 +1123,7 @@ class WPFactory_WC_Custom_Emails_Shortcodes {
 	/**
 	 * order_details.
 	 *
-	 * @version 3.0.4
+	 * @version 4.0.0
 	 * @since   1.0.0
 	 */
 	function order_details( $atts, $content = '' ) {
@@ -919,7 +1134,7 @@ class WPFactory_WC_Custom_Emails_Shortcodes {
 
 		// Atts
 		$sent_to_admin             = ( isset( $atts['sent_to_admin'] )          && filter_var( $atts['sent_to_admin'],          FILTER_VALIDATE_BOOLEAN ) );
-		$plain_text                = ( isset( $atts['plain_text'] )             && filter_var( $atts['plain_text'],             FILTER_VALIDATE_BOOLEAN ) );
+		$plain_text                = $this->is_plain_text( $atts );
 		$do_add_product_links      = ( isset( $atts['add_product_links'] )      && filter_var( $atts['add_product_links'],      FILTER_VALIDATE_BOOLEAN ) );
 		$do_add_product_images     = ( isset( $atts['add_product_images'] )     && filter_var( $atts['add_product_images'],     FILTER_VALIDATE_BOOLEAN ) );
 		$do_add_product_desc       = ( isset( $atts['add_product_desc'] )       && filter_var( $atts['add_product_desc'],       FILTER_VALIDATE_BOOLEAN ) );
@@ -982,7 +1197,7 @@ class WPFactory_WC_Custom_Emails_Shortcodes {
 	/**
 	 * order_downloads.
 	 *
-	 * @version 2.1.0
+	 * @version 4.0.0
 	 * @since   2.1.0
 	 */
 	function order_downloads( $atts, $content = '' ) {
@@ -992,7 +1207,7 @@ class WPFactory_WC_Custom_Emails_Shortcodes {
 		}
 
 		$sent_to_admin = ( isset( $atts['sent_to_admin'] ) && filter_var( $atts['sent_to_admin'], FILTER_VALIDATE_BOOLEAN ) );
-		$plain_text    = ( isset( $atts['plain_text'] )    && filter_var( $atts['plain_text'],    FILTER_VALIDATE_BOOLEAN ) );
+		$plain_text    = $this->is_plain_text( $atts );
 		$wc_emails     = WC_Emails::instance();
 
 		ob_start();

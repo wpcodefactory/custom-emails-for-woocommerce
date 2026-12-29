@@ -1,0 +1,842 @@
+/**
+ * Custom Emails for WooCommerce - Admin CSS
+ *
+ * Loaded on the plugin's own pages only.
+ *
+ * @version 4.0.0
+ * @since   4.0.0
+ *
+ * @author WPFactory
+ */
+
+.wpfactory-wc-ce {
+	--wpfactory-wc-ce-accent: var(--wp-admin-theme-color, #2271b1);
+	--wpfactory-wc-ce-line: #e0e0e0;
+	clear: both;
+	max-width: 1000px;
+	padding-top: 12px;
+}
+
+.wpfactory-wc-ce.has-side {
+	max-width: 1300px;
+}
+
+.wpfactory-wc-ce.is-email {
+	max-width: 1500px;
+}
+
+/* The bar at the top: as wide as the page, right under the admin bar. */
+.wpfactory-wc-ce-header {
+	padding: 14px 22px 0;
+	border-bottom: 1px solid #e0e0e0;
+	background: #fff;
+}
+
+.wpfactory-wc-ce-header__top {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.wpfactory-wc-ce-header__top img {
+	flex: none;
+	width: 40px;
+	height: 40px;
+}
+
+.wpfactory-wc-ce-header__name {
+	flex: 1;
+	min-width: 0;
+}
+
+.wpfactory-wc-ce-header__name h1 {
+	margin: 0;
+	padding: 0;
+	color: #1d2327;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.wpfactory-wc-ce-header__name span {
+	display: block;
+	color: #646970;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.wpfactory-wc-ce-header__links {
+	display: flex;
+	flex: none;
+	gap: 20px;
+}
+
+.wpfactory-wc-ce-header__links a {
+	text-decoration: none;
+}
+
+.wpfactory-wc-ce-header__links a:hover {
+	text-decoration: underline;
+}
+
+/* The settings sections. */
+.wpfactory-wc-ce-header__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 22px;
+	margin-top: 8px;
+}
+
+.wpfactory-wc-ce-header__tabs a {
+	margin-bottom: -1px;
+	padding: 9px 0;
+	border-bottom: 3px solid transparent;
+	color: #50575e;
+	font-size: 13px;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.wpfactory-wc-ce-header__tabs a:hover {
+	color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.wpfactory-wc-ce-header__tabs a.current {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	color: #1d2327;
+	font-weight: 600;
+}
+
+/* Cards. */
+.wpfactory-wc-ce-card {
+	box-sizing: border-box;
+	margin: 0 0 20px;
+	border: 1px solid var(--wpfactory-wc-ce-line);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.wpfactory-wc-ce-card > h2 {
+	margin: 0;
+	padding: 16px 24px;
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+.wpfactory-wc-ce-card > div[id$="-description"] {
+	margin-top: -10px;
+	padding: 0 24px 16px;
+	color: #50575e;
+}
+
+.wpfactory-wc-ce-card > div[id$="-description"] > p {
+	max-width: 760px;
+	margin: 0 0 6px;
+}
+
+.wpfactory-wc-ce-card > div[id$="-description"] pre {
+	overflow-x: auto;
+}
+
+.wpfactory-wc-ce-card .form-table {
+	table-layout: fixed;
+	width: 100%;
+	margin: 0;
+	border-top: 1px solid var(--wpfactory-wc-ce-line);
+}
+
+.wpfactory-wc-ce-card .form-table:not(:has(tr)) {
+	display: none;
+}
+
+.wpfactory-wc-ce-card .form-table th {
+	width: 220px;
+	padding: 18px 16px 18px 24px;
+	font-weight: 500;
+}
+
+.wpfactory-wc-ce-card .form-table td.forminp {
+	padding: 14px 24px 14px 0;
+}
+
+.wpfactory-wc-ce-card .form-table tr + tr > * {
+	border-top: 1px solid #f0f0f0;
+}
+
+.wpfactory-wc-ce-card .form-table p.description {
+	margin: 6px 0 0;
+	font-size: 13px;
+}
+
+.wpfactory-wc-ce-card .form-table input[type="text"],
+.wpfactory-wc-ce-card .form-table textarea {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+}
+
+.wpfactory-wc-ce-card .form-table fieldset {
+	margin: 0;
+	padding: 0;
+}
+
+.wpfactory-wc-ce-card .form-table fieldset + fieldset {
+	margin-top: 4px;
+}
+
+.wpfactory-wc-ce-card .form-table fieldset label {
+	margin: 0 !important;
+}
+
+/* Yes or no. It is WooCommerce's own checkbox. */
+.wpfactory-wc-ce .form-table input[type="checkbox"]:not([id$="_reset"], [id$="_reset_settings"], [id$="_delete_plugin_data"]) {
+	position: relative;
+	box-sizing: border-box;
+	width: 36px;
+	min-width: 36px;
+	height: 20px;
+	margin: 4px 6px 4px 0;
+	border: 1px solid #757575;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: none;
+	vertical-align: middle;
+	transition: background-color 0.15s, border-color 0.15s;
+}
+
+.wpfactory-wc-ce .form-table input[type="checkbox"]:not([id$="_reset"], [id$="_reset_settings"], [id$="_delete_plugin_data"])::before {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	float: none;
+	width: 12px;
+	height: 12px;
+	margin: 0;
+	border-radius: 50%;
+	background: #757575;
+	transition: transform 0.15s;
+}
+
+.wpfactory-wc-ce .form-table input[type="checkbox"]:not([id$="_reset"], [id$="_reset_settings"], [id$="_delete_plugin_data"]):checked {
+	border-color: var(--wpfactory-wc-ce-accent);
+	background: var(--wpfactory-wc-ce-accent);
+}
+
+.wpfactory-wc-ce .form-table input[type="checkbox"]:not([id$="_reset"], [id$="_reset_settings"], [id$="_delete_plugin_data"]):checked::before {
+	background: #fff;
+	transform: translateX(16px);
+}
+
+.rtl .wpfactory-wc-ce .form-table input[type="checkbox"]:not([id$="_reset"], [id$="_reset_settings"], [id$="_delete_plugin_data"]) {
+	margin: 4px 0 4px 6px;
+}
+
+.rtl .wpfactory-wc-ce .form-table input[type="checkbox"]:not([id$="_reset"], [id$="_reset_settings"], [id$="_delete_plugin_data"])::before {
+	right: 3px;
+	left: auto;
+}
+
+.rtl .wpfactory-wc-ce .form-table input[type="checkbox"]:not([id$="_reset"], [id$="_reset_settings"], [id$="_delete_plugin_data"]):checked::before {
+	transform: translateX(-16px);
+}
+
+.wpfactory-wc-ce .form-table input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--wpfactory-wc-ce-accent);
+	outline-offset: 2px;
+}
+
+.wpfactory-wc-ce .form-table input[type="checkbox"]:disabled {
+	opacity: 0.45;
+}
+
+/* The chosen places and what is under them. */
+.wpfactory-wc-ce-card .form-table .select2-container {
+	width: 100% !important;
+	min-width: 0 !important;
+	max-width: 100%;
+}
+
+.wpfactory-wc-ce-note {
+	display: block;
+	margin-top: 4px;
+	color: #646970;
+	font-size: 13px;
+}
+
+/* The button that saves stays in view. */
+#mainform > p.submit {
+	position: sticky;
+	z-index: 10;
+	bottom: 0;
+	margin: 0;
+	padding: 12px 0;
+	background: #f0f0f1;
+	box-shadow: 0 -1px 0 #e0e0e0;
+}
+
+/* Two columns. */
+.wpfactory-wc-ce.has-side .wpfactory-wc-ce-columns,
+.wpfactory-wc-ce.is-email .wpfactory-wc-ce-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px;
+	gap: 20px;
+	align-items: start;
+}
+
+.wpfactory-wc-ce.is-email .wpfactory-wc-ce-columns {
+	grid-template-columns: minmax(0, 1fr) 400px;
+	margin-top: 20px;
+}
+
+.wpfactory-wc-ce-main {
+	min-width: 0;
+}
+
+.wpfactory-wc-ce-side {
+	position: sticky;
+	top: 52px;
+	min-width: 0;
+}
+
+/* What Pro adds. */
+.wpfactory-wc-ce-pro-box {
+	padding: 20px 24px 24px;
+	border-top: 4px solid var(--wpfactory-wc-ce-accent);
+}
+
+.wpfactory-wc-ce-pro-box > h2 {
+	margin: 0 0 12px;
+	padding: 0;
+	font-size: 16px;
+}
+
+.wpfactory-wc-ce-pro-box ul {
+	margin: 0 0 16px;
+}
+
+.wpfactory-wc-ce-pro-box li {
+	position: relative;
+	margin: 0 0 10px;
+	padding-inline-start: 24px;
+	line-height: 1.45;
+}
+
+.wpfactory-wc-ce-pro-box li::before {
+	content: "\f147";
+	position: absolute;
+	top: 0;
+	inset-inline-start: 0;
+	color: var(--wpfactory-wc-ce-accent);
+	font: 20px/1 dashicons;
+}
+
+/* Sections that open and close. */
+details.wpfactory-wc-ce-card > summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 24px;
+	cursor: pointer;
+	list-style: none;
+}
+
+details.wpfactory-wc-ce-card > summary::-webkit-details-marker {
+	display: none;
+}
+
+details.wpfactory-wc-ce-card > summary:focus-visible {
+	border-radius: 8px;
+	outline: 2px solid var(--wpfactory-wc-ce-accent);
+	outline-offset: -2px;
+}
+
+details.wpfactory-wc-ce-card > summary h2 {
+	flex: 1;
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+details.wpfactory-wc-ce-card > summary > span {
+	color: #646970;
+	font-size: 12px;
+}
+
+details.wpfactory-wc-ce-card > summary::after {
+	content: "\f347";
+	color: #646970;
+	font: 18px/1 dashicons;
+}
+
+details.wpfactory-wc-ce-card[open] > summary::after {
+	content: "\f343";
+}
+
+.wpfactory-wc-ce-card > .wpfactory-wc-ce-intro {
+	margin: -8px 0 0;
+	padding: 0 24px 16px;
+	color: #50575e;
+}
+
+.wpfactory-wc-ce-body {
+	padding: 0 24px 20px;
+}
+
+.wpfactory-wc-ce-body > .wpfactory-wc-ce-intro {
+	margin: -8px 0 14px;
+	color: #50575e;
+}
+
+.wpfactory-wc-ce-body h3 {
+	margin: 20px 0 8px;
+	font-size: 13px;
+}
+
+/* Ready emails. */
+.wpfactory-wc-ce-ready__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 10px;
+}
+
+.wpfactory-wc-ce-ready__list button {
+	display: block;
+	padding: 12px 14px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+	color: #1d2327;
+	font: inherit;
+	line-height: 1.45;
+	text-align: start;
+	cursor: pointer;
+}
+
+.wpfactory-wc-ce-ready__list button:hover,
+.wpfactory-wc-ce-ready__list button:focus-visible {
+	border-color: var(--wpfactory-wc-ce-accent);
+	outline: 1px solid var(--wpfactory-wc-ce-accent);
+}
+
+.wpfactory-wc-ce-ready__list strong {
+	display: block;
+	margin-bottom: 2px;
+	font-weight: 600;
+}
+
+.wpfactory-wc-ce-ready__list span {
+	color: #646970;
+	font-size: 12px;
+}
+
+/* A field and its button in one row. */
+.wpfactory-wc-ce-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.wpfactory-wc-ce-row label {
+	flex: 0 0 90px;
+	font-weight: 500;
+}
+
+.wpfactory-wc-ce-row input {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+}
+
+.wpfactory-wc-ce-tools .wpfactory-wc-ce-row + .wpfactory-wc-ce-status + .wpfactory-wc-ce-result + .wpfactory-wc-ce-row {
+	margin-top: 14px;
+}
+
+.wpfactory-wc-ce-status {
+	margin: 10px 0 0;
+	color: #50575e;
+}
+
+.wpfactory-wc-ce-status.is-error {
+	color: #b32d2e;
+}
+
+.wpfactory-wc-ce-status.is-done {
+	color: #00692f;
+}
+
+.wpfactory-wc-ce-result {
+	margin: 12px 0 0;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.wpfactory-wc-ce-subject {
+	margin: 0;
+	padding: 10px 12px;
+	border-bottom: 1px solid #dcdcde;
+	background: #f6f7f7;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.wpfactory-wc-ce-result iframe {
+	display: block;
+	width: 100%;
+	height: 440px;
+	border: 0;
+	background: #fff;
+}
+
+.wpfactory-wc-ce-verdict {
+	margin: 0 0 8px;
+	font-weight: 600;
+}
+
+.wpfactory-wc-ce-why ul {
+	margin: 0;
+}
+
+.wpfactory-wc-ce-why li {
+	position: relative;
+	margin: 0 0 6px;
+	padding-inline-start: 24px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.wpfactory-wc-ce-why li::before {
+	content: "\f348";
+	position: absolute;
+	top: 0;
+	inset-inline-start: 0;
+	color: #646970;
+	font: 18px/1 dashicons;
+}
+
+.wpfactory-wc-ce-why li.is-ok::before {
+	content: "\f147";
+	color: #00692f;
+}
+
+.wpfactory-wc-ce-why li.is-bad::before {
+	content: "\f335";
+	color: #b32d2e;
+}
+
+/* The "Shortcodes" button stands on the field: keep the text and the editor buttons next to it. */
+.wpfactory-wc-ce .wpfactory-wc-ce-shortcode-wrap > input.wpfactory-wc-ce-shortcode-field {
+	padding-inline-end: 124px;
+}
+
+.wpfactory-wc-ce .wpfactory-wc-ce-editor .mce-toolbar-grp,
+.wpfactory-wc-ce .wpfactory-wc-ce-editor .quicktags-toolbar {
+	padding-inline-end: 118px;
+}
+
+/* Hidden when a section is closed, so select2 cannot measure the width. */
+.wpfactory-wc-ce details .form-table td.forminp {
+	padding-inline-end: 24px;
+}
+
+.wpfactory-wc-ce.is-email .wpfactory-wc-ce-card .form-table th {
+	box-sizing: border-box;
+	width: 230px;
+}
+
+.wpfactory-wc-ce-row label[for="wpfactory-wc-ce-test-to"] {
+	flex-basis: 100%;
+}
+
+/* Lists of emails. */
+.wpfactory-wc-ce-card .form-table td.wpfactory-wc-ce-wide {
+	padding: 16px 24px 20px;
+}
+
+.wpfactory-wc-ce-list {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.wpfactory-wc-ce-card .wpfactory-wc-ce-list th,
+.wpfactory-wc-ce-card .wpfactory-wc-ce-list td {
+	width: auto;
+	padding: 10px 12px 10px 0;
+	font-size: 13px;
+	line-height: 1.45;
+	text-align: start;
+	vertical-align: middle;
+	overflow-wrap: anywhere;
+}
+
+.wpfactory-wc-ce-card .wpfactory-wc-ce-list thead th {
+	padding-top: 0;
+	white-space: nowrap;
+	color: #646970;
+	font-weight: 500;
+}
+
+.wpfactory-wc-ce-card .wpfactory-wc-ce-list tbody tr > * {
+	border-top: 1px solid #f0f0f0;
+}
+
+.wpfactory-wc-ce-card .wpfactory-wc-ce-list td.is-title {
+	width: 34%;
+}
+
+.wpfactory-wc-ce-card .wpfactory-wc-ce-list td.is-actions {
+	padding-inline-end: 0;
+	text-align: end;
+	white-space: nowrap;
+}
+
+.wpfactory-wc-ce-card .form-table .wpfactory-wc-ce-list td.is-title input {
+	width: 100%;
+	max-width: 340px;
+}
+
+.wpfactory-wc-ce-list small {
+	color: #646970;
+	font-size: 12px;
+}
+
+.wpfactory-wc-ce-pill {
+	display: inline-block;
+	padding: 0 8px;
+	border-radius: 10px;
+	background: #f0f0f1;
+	color: #50575e;
+	font-size: 12px;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.wpfactory-wc-ce-pill.is-on,
+.wpfactory-wc-ce-pill.is-sent {
+	background: #edfaef;
+	color: #00692f;
+}
+
+.wpfactory-wc-ce-pill.is-failed {
+	background: #fcf0f1;
+	color: #b32d2e;
+}
+
+.wpfactory-wc-ce-trash {
+	display: inline-block;
+	margin-inline-start: 6px;
+	color: #646970;
+	line-height: 28px;
+	text-decoration: none;
+	vertical-align: middle;
+}
+
+.wpfactory-wc-ce-trash .dashicons {
+	vertical-align: middle;
+}
+
+.wpfactory-wc-ce-trash:hover,
+.wpfactory-wc-ce-trash:focus,
+.wpfactory-wc-ce a.is-danger {
+	color: #b32d2e;
+}
+
+.wpfactory-wc-ce-trashed summary {
+	color: #50575e;
+	cursor: pointer;
+}
+
+.wpfactory-wc-ce-trashed ul {
+	margin: 8px 0 0 16px;
+}
+
+.wpfactory-wc-ce-filter,
+.wpfactory-wc-ce-pages {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 18px;
+	margin-bottom: 16px;
+}
+
+.wpfactory-wc-ce-pages {
+	margin: 16px 0 0;
+}
+
+.wpfactory-wc-ce-pages .is-danger {
+	margin-inline-start: auto;
+}
+
+.wpfactory-wc-ce-filter a {
+	text-decoration: none;
+}
+
+.wpfactory-wc-ce-filter a.current {
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.wpfactory-wc-ce-filter span {
+	color: #646970;
+	font-weight: 400;
+}
+
+@media screen and (max-width: 1200px) {
+
+	.wpfactory-wc-ce.has-side .wpfactory-wc-ce-columns,
+	.wpfactory-wc-ce.is-email .wpfactory-wc-ce-columns {
+		display: block;
+	}
+
+	.wpfactory-wc-ce-side {
+		position: static;
+	}
+}
+
+@media screen and (max-width: 782px) {
+
+	.wpfactory-wc-ce-header {
+		padding: 12px 10px 0;
+	}
+
+	.wpfactory-wc-ce-header__top {
+		flex-wrap: wrap;
+	}
+
+	.wpfactory-wc-ce-header__tabs {
+		flex-wrap: nowrap;
+		overflow: auto hidden;
+	}
+
+	.wpfactory-wc-ce-header__tabs a {
+		margin-bottom: 0;
+	}
+
+	.wpfactory-wc-ce-header__links {
+		box-sizing: border-box;
+		flex-basis: 100%;
+		padding-inline-start: 54px;
+	}
+
+	.wpfactory-wc-ce-card > h2 {
+		padding: 14px 16px;
+	}
+
+	.wpfactory-wc-ce-card > div[id$="-description"] {
+		padding: 0 16px 14px;
+	}
+
+	.wpfactory-wc-ce-card .form-table,
+	.wpfactory-wc-ce-card .form-table tbody,
+	.wpfactory-wc-ce-card .form-table tr {
+		display: block;
+	}
+
+	.wpfactory-wc-ce-card .form-table th,
+	.wpfactory-wc-ce-card .form-table td.forminp {
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.wpfactory-wc-ce-card .form-table th {
+		padding: 14px 16px 4px;
+	}
+
+	.wpfactory-wc-ce-card .form-table td.forminp {
+		padding: 4px 16px 14px;
+	}
+
+	.wpfactory-wc-ce-card .form-table tr > td {
+		border-top: 0 !important;
+	}
+
+	details.wpfactory-wc-ce-card > summary {
+		padding: 14px 16px;
+	}
+
+	.wpfactory-wc-ce-body,
+	.wpfactory-wc-ce-card > .wpfactory-wc-ce-intro {
+		padding-inline: 16px;
+	}
+
+	.wpfactory-wc-ce-card .form-table td.wpfactory-wc-ce-wide {
+		display: block;
+		padding: 12px 16px 16px;
+	}
+
+	/* Each row of a list is a block. */
+	.wpfactory-wc-ce-list thead {
+		display: none;
+	}
+
+	.wpfactory-wc-ce-list,
+	.wpfactory-wc-ce-list tbody,
+	.wpfactory-wc-ce-card .form-table .wpfactory-wc-ce-list tr,
+	.wpfactory-wc-ce-card .wpfactory-wc-ce-list td {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.wpfactory-wc-ce-card .wpfactory-wc-ce-list tr {
+		padding: 12px 0;
+		border-top: 1px solid #f0f0f0;
+	}
+
+	.wpfactory-wc-ce-card .wpfactory-wc-ce-list tr:first-child {
+		padding-top: 0;
+		border-top: 0;
+	}
+
+	.wpfactory-wc-ce-card .wpfactory-wc-ce-list td {
+		padding: 4px 0;
+		border-top: 0;
+	}
+
+	.wpfactory-wc-ce-card .wpfactory-wc-ce-list td.is-title {
+		width: 100%;
+	}
+
+	.wpfactory-wc-ce-card .wpfactory-wc-ce-list td[data-label] {
+		display: flex;
+		gap: 12px;
+	}
+
+	.wpfactory-wc-ce-card .wpfactory-wc-ce-list td[data-label]::before {
+		content: attr(data-label);
+		flex: 0 0 90px;
+		color: #646970;
+	}
+
+	.wpfactory-wc-ce-card .wpfactory-wc-ce-list td.is-actions {
+		text-align: start;
+	}
+
+	.wpfactory-wc-ce.is-email .wpfactory-wc-ce-card .form-table th {
+		width: 100%;
+	}
+
+	.wpfactory-wc-ce-row label {
+		flex-basis: 100%;
+	}
+}
+
+.wpfactory-wc-ce-card .form-table .select2-selection__choice {
+	box-sizing: border-box;
+	max-width: 100%;
+	white-space: normal;
+}
+
+/* Fields. */
+.wpfactory-wc-ce-card .form-table textarea[readonly] {
+	background: #f6f7f7;
+	color: #646970;
+}
+
+.wpfactory-wc-ce-card .form-table td.forminp > select,
+.wpfactory-wc-ce-card .form-table td.forminp > input[type="number"] {
+	width: 400px;
+	max-width: 100%;
+}

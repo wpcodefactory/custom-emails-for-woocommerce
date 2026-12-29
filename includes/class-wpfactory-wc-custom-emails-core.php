@@ -2,7 +2,7 @@
 /**
  * Custom Emails for WooCommerce - Core Class
  *
- * @version 3.7.3
+ * @version 4.0.0
  * @since   1.0.0
  *
  * @author  WPFactory
@@ -47,9 +47,41 @@ class WPFactory_WC_Custom_Emails_Core {
 	public $general_shortcodes;
 
 	/**
+	 * ready_emails.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $ready_emails;
+
+	/**
+	 * tools.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $tools;
+
+	/**
+	 * ai.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $ai;
+
+	/**
+	 * log.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 */
+	public $log;
+
+	/**
 	 * Constructor.
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.0.0
 	 *
 	 * @todo    (feature) option to conditionally disable some standard WC emails (e.g., "order completed" email, etc.)?
@@ -61,6 +93,12 @@ class WPFactory_WC_Custom_Emails_Core {
 		$this->email_settings     = require_once plugin_dir_path( __FILE__ ) . 'settings/email/class-wpfactory-wc-custom-email-settings.php';
 		$this->shortcodes         = require_once plugin_dir_path( __FILE__ ) . 'shortcodes/class-wpfactory-wc-custom-emails-shortcodes.php';
 		$this->general_shortcodes = require_once plugin_dir_path( __FILE__ ) . 'shortcodes/class-wpfactory-wc-custom-emails-shortcodes-general.php';
+
+		$this->ai                 = require_once plugin_dir_path( __FILE__ ) . 'class-wpfactory-wc-custom-emails-ai.php';
+		if ( is_admin() ) {
+			$this->ready_emails   = require_once plugin_dir_path( __FILE__ ) . 'class-wpfactory-wc-custom-emails-ready-emails.php';
+			$this->tools          = require_once plugin_dir_path( __FILE__ ) . 'class-wpfactory-wc-custom-emails-tools.php';
+		}
 
 		// Email classes
 		add_filter(
@@ -75,12 +113,14 @@ class WPFactory_WC_Custom_Emails_Core {
 		);
 
 		// Delayed emails
-		add_action(
-			'wpfactory_wc_custom_emails_send_email',
-			array( $this, 'send_delayed_email' ),
-			10,
-			2
-		);
+		foreach ( $this->get_scheduled_hooks() as $hook ) {
+			add_action(
+				$hook,
+				array( $this, 'send_delayed_email' ),
+				10,
+				3
+			);
+		}
 
 		// Templates
 		add_filter(
@@ -108,10 +148,8 @@ class WPFactory_WC_Custom_Emails_Core {
 
 		// Block-based checkout
 		add_action(
-			'woocommerce_store_api_checkout_update_order_from_request',
-			array( $this, 'store_api_checkout_update_order_from_request' ),
-			10,
-			2
+			'woocommerce_store_api_checkout_order_processed',
+			array( $this, 'store_api_checkout_order_processed' )
 		);
 
 		// Delete plugin data
@@ -144,7 +182,7 @@ class WPFactory_WC_Custom_Emails_Core {
 	/**
 	 * delete_all_plugin_options.
 	 *
-	 * @version 3.6.8
+	 * @version 4.0.0
 	 * @since   3.6.8
 	 */
 	function delete_all_plugin_options() {
@@ -158,6 +196,8 @@ class WPFactory_WC_Custom_Emails_Core {
 				option_name LIKE 'woocommerce_alg_wc_custom_%'
 			"
 		);
+		wp_cache_flush();
+		do_action( 'wpfactory_wc_custom_emails_delete_data' );
 	}
 
 	/**
@@ -192,17 +232,36 @@ class WPFactory_WC_Custom_Emails_Core {
 	}
 
 	/**
-	 * store_api_checkout_update_order_from_request.
+	 * Are the sending rules of version 4.0.0 on?
 	 *
-	 * For the block-based checkout.
+	 * On in new stores. Stores that had the plugin before turn them on themselves, as they change which emails are sent.
 	 *
-	 * @version 3.6.0
-	 * @since   3.6.0
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @return bool
 	 */
-	function store_api_checkout_update_order_from_request( $order, $request ) {
-		if ( ! $request->get_param( '__experimental_calc_totals' ) ) {
-			do_action( 'alg_wc_ce_store_api_checkout_update_order', $order ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+	function is_improved() {
+		return ( 'yes' === get_option( 'alg_wc_custom_emails_improved', 'no' ) );
+	}
+
+	/**
+	 * New order from the block-based checkout.
+	 *
+	 * Runs when the order is placed. The order is the same after a failed payment, and it must not be announced again.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @param WC_Order $order Order.
+	 */
+	function store_api_checkout_order_processed( $order ) {
+		if ( 'store-api' !== $order->get_created_via() || $order->get_meta( '_wpfactory_wc_ce_new_order' ) ) {
+			return;
 		}
+		$order->update_meta_data( '_wpfactory_wc_ce_new_order', '1' );
+		$order->save_meta_data();
+		do_action( 'alg_wc_ce_store_api_checkout_update_order', $order ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 	}
 
 	/**
@@ -314,12 +373,12 @@ class WPFactory_WC_Custom_Emails_Core {
 	/**
 	 * send_delayed_email.
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.3.0
 	 *
 	 * @todo    (dev) better debug info
 	 */
-	function send_delayed_email( $email, $object_id ) {
+	function send_delayed_email( $email, $object_id, $type = '' ) {
 		$this->debug(
 			sprintf(
 				/* Translators: %s: Email class name. */
@@ -339,27 +398,172 @@ class WPFactory_WC_Custom_Emails_Core {
 			);
 		}
 
-		$this->send_email(
+		if ( '' === $type ) {
+			// Scheduled before version 4.0.0: the type was not saved
+			$emails = WC()->mailer()->emails;
+			if (
+				isset( $emails[ $email ] ) &&
+				is_callable( array( $emails[ $email ], 'wpfactory_wc_ce_get_type' ) ) &&
+				'user' === $emails[ $email ]->wpfactory_wc_ce_get_type()
+			) {
+				$type = 'user';
+			}
+		}
+
+		return $this->send_email(
 			$email,
 			$object_id,
-			__( 'delayed', 'custom-emails-for-woocommerce' )
+			__( 'delayed', 'custom-emails-for-woocommerce' ),
+			$type
 		);
+	}
+
+	/**
+	 * Get hooks of the delayed emails.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @return array
+	 */
+	function get_scheduled_hooks() {
+		return array(
+			'wpfactory_wc_custom_emails_send_email',
+			'alg_wc_custom_emails_send_email', // Emails that were scheduled before version 3.7.3
+		);
+	}
+
+	/**
+	 * Get delayed emails that are not sent yet.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @return array
+	 */
+	function get_scheduled_emails() {
+		$jobs = array();
+
+		// WP Cron
+		foreach ( (array) _get_cron_array() as $timestamp => $cron ) {
+			foreach ( $this->get_scheduled_hooks() as $hook ) {
+				foreach ( ( $cron[ $hook ] ?? array() ) as $event ) {
+					$jobs[] = array(
+						'scheduler' => 'wp_cron',
+						'hook'      => $hook,
+						'time'      => $timestamp,
+						'args'      => array_values( $event['args'] ),
+						'action_id' => 0,
+					);
+				}
+			}
+		}
+
+		// Action Scheduler
+		if ( function_exists( 'as_get_scheduled_actions' ) ) {
+			foreach ( $this->get_scheduled_hooks() as $hook ) {
+				$actions = as_get_scheduled_actions( array(
+					'hook'     => $hook,
+					'per_page' => -1,
+					'status'   => ActionScheduler_Store::STATUS_PENDING,
+				) );
+				foreach ( $actions as $action_id => $action ) {
+					$date   = $action->get_schedule()->get_date();
+					$jobs[] = array(
+						'scheduler' => 'as',
+						'hook'      => $hook,
+						'time'      => ( $date ? $date->getTimestamp() : 0 ),
+						'args'      => array_values( $action->get_args() ),
+						'action_id' => $action_id,
+					);
+				}
+			}
+		}
+
+		// Result
+		$result = array();
+		foreach ( $jobs as $job ) {
+			if ( count( $job['args'] ) < 2 || ! is_string( $job['args'][0] ) ) {
+				continue;
+			}
+			$job['class']     = str_replace( 'Alg_WC_Custom_Email', 'WPFactory_WC_Custom_Email', $job['args'][0] );
+			$job['email_id']  = max( 1, (int) str_replace( 'WPFactory_WC_Custom_Email_', '', $job['class'] ) );
+			$job['object_id'] = ( is_scalar( $job['args'][1] ) ? $job['args'][1] : 0 );
+			$job['type']      = ( $job['args'][2] ?? '' );
+			$job['key']       = md5( wp_json_encode( array( $job['scheduler'], $job['hook'], $job['time'], $job['args'], $job['action_id'] ) ) );
+			$result[]         = $job;
+		}
+		usort( $result, function ( $a, $b ) {
+			return $a['time'] - $b['time'];
+		} );
+		return $result;
+	}
+
+	/**
+	 * Cancel a delayed email.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @param string $key Key from `get_scheduled_emails()`.
+	 *
+	 * @return array|false Cancelled email, or false if it is not there anymore.
+	 */
+	function unschedule_email( $key ) {
+		foreach ( $this->get_scheduled_emails() as $job ) {
+			if ( $key !== $job['key'] ) {
+				continue;
+			}
+			if ( 'as' === $job['scheduler'] ) {
+				try {
+					ActionScheduler::store()->cancel_action( $job['action_id'] );
+				} catch ( Exception $exception ) {
+					$this->add_to_log( $exception->getMessage() );
+					return false;
+				}
+				return $job;
+			}
+			return ( true === wp_unschedule_event( $job['time'], $job['hook'], $job['args'] ) ? $job : false );
+		}
+		return false;
+	}
+
+	/**
+	 * Get text for a result of `send_email()`.
+	 *
+	 * @version 4.0.0
+	 * @since   4.0.0
+	 *
+	 * @param string $status Status.
+	 *
+	 * @return string
+	 */
+	function get_status_title( $status ) {
+		$titles = array(
+			'sent'      => __( 'Sent', 'custom-emails-for-woocommerce' ),
+			'failed'    => __( 'Failed', 'custom-emails-for-woocommerce' ),
+			'blocked'   => __( 'Not sent', 'custom-emails-for-woocommerce' ),
+			'disabled'  => __( 'Turned off', 'custom-emails-for-woocommerce' ),
+			'scheduled' => __( 'Waiting', 'custom-emails-for-woocommerce' ),
+		);
+		return ( $titles[ $status ] ?? $status );
 	}
 
 	/**
 	 * send_email.
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.3.0
 	 *
 	 * @todo    (dev) what's with `WC()->payment_gateways()` and `WC()->shipping()`?
 	 */
-	function send_email( $email, $object_id, $note = '' ) {
+	function send_email( $email, $object_id, $note = '', $type = '' ) {
 		WC()->payment_gateways();
 		WC()->shipping();
 		if ( ! empty( WC()->mailer()->emails[ $email ] ) ) {
-			WC()->mailer()->emails[ $email ]->wpfactory_wc_ce_send_email( $object_id, true, $note );
+			return WC()->mailer()->emails[ $email ]->wpfactory_wc_ce_send_email( $object_id, true, $note, $type );
 		}
+		return '';
 	}
 
 	/**
@@ -448,7 +652,7 @@ class WPFactory_WC_Custom_Emails_Core {
 	/**
 	 * process_content.
 	 *
-	 * @version 2.6.0
+	 * @version 4.0.0
 	 * @since   1.0.0
 	 */
 	function process_content( $content, $placeholders, $order, $user, $product, $email ) {
@@ -475,7 +679,9 @@ class WPFactory_WC_Custom_Emails_Core {
 			$this->shortcodes->product = $product;
 		}
 
+		$added = $this->shortcodes->add_extra_shortcodes();
 		$content = do_shortcode( $content );
+		array_map( 'remove_shortcode', $added );
 
 		$this->shortcodes->order   = false;
 		$this->shortcodes->user    = false;
@@ -490,14 +696,14 @@ class WPFactory_WC_Custom_Emails_Core {
 	/**
 	 * get_trigger_groups.
 	 *
-	 * @version 1.5.3
+	 * @version 4.0.0
 	 * @since   1.5.0
 	 *
 	 * @todo    (dev) [!] add `subscription_status` and `subscription_status_change` to the default value || remove this option entirely?
 	 * @todo    (feature) [!] `_switch_notification`
 	 */
 	function get_trigger_groups() {
-		return array(
+		$groups = array(
 
 			'order_status'                => __( 'Order status updated to', 'custom-emails-for-woocommerce' ),
 			'order_status_change'         => __( 'Order status updated from to', 'custom-emails-for-woocommerce' ),
@@ -518,12 +724,17 @@ class WPFactory_WC_Custom_Emails_Core {
 				__( 'Renewal new order', 'custom-emails-for-woocommerce' ),
 
 		);
+		if ( ! in_array( 'renewal_new_order', (array) get_option( 'alg_wc_custom_emails_enabled_trigger_groups', array() ), true ) ) {
+			// WooCommerce Subscriptions never runs these triggers: show them only to stores that have chosen the group before
+			unset( $groups['renewal_new_order'] );
+		}
+		return $groups;
 	}
 
 	/**
 	 * get_custom_triggers.
 	 *
-	 * @version 3.6.0
+	 * @version 4.0.0
 	 * @since   2.1.0
 	 */
 	function get_custom_triggers() {
@@ -535,7 +746,7 @@ class WPFactory_WC_Custom_Emails_Core {
 				get_option( 'alg_wc_custom_emails_custom_triggers', '' )
 			)
 		);
-		foreach ( $custom_triggers as $custom_trigger ) {
+		foreach ( array_filter( $custom_triggers, 'strlen' ) as $custom_trigger ) {
 			$custom_trigger = array_map(
 				'trim',
 				explode( '|', $custom_trigger, 2 )
@@ -552,7 +763,7 @@ class WPFactory_WC_Custom_Emails_Core {
 	 * @since   3.1.0
 	 */
 	function generate_shortcode_list_html( $shortcodes = array() ) {
-		$default_shortcodes = $this->shortcodes->shortcodes ?? array();
+		$default_shortcodes = array_merge( $this->shortcodes->shortcodes ?? array(), $this->shortcodes->extra_shortcodes );
 
 		$shortcodes = ! empty( $shortcodes ) ? $shortcodes : $default_shortcodes;
 

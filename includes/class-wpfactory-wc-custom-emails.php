@@ -84,7 +84,7 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails' ) ) :
 		/**
 		 * WPFactory_WC_Custom_Emails Constructor.
 		 *
-		 * @version 3.7.3
+		 * @version 4.0.0
 		 * @since   1.0.0
 		 *
 		 * @access public
@@ -95,10 +95,8 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails' ) ) :
 				return;
 			}
 
-			// Load libs.
-			if ( is_admin() ) {
-				require_once plugin_dir_path( WPFACTORY_WC_CUSTOM_EMAILS_FILE ) . 'vendor/autoload.php';
-			}
+			// Load libs. The AI library answers a REST request when the site is connected, i.e., not only in admin.
+			require_once plugin_dir_path( WPFACTORY_WC_CUSTOM_EMAILS_FILE ) . 'vendor/autoload.php';
 
 			// Declare compatibility with custom order tables for WooCommerce.
 			add_action( 'before_woocommerce_init', array( $this, 'wc_declare_compatibility' ) );
@@ -156,10 +154,13 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails' ) ) :
 		/**
 		 * Admin.
 		 *
-		 * @version 3.7.3
+		 * @version 4.0.0
 		 * @since   1.0.0
 		 */
 		public function admin() {
+			// Admin page.
+			require_once plugin_dir_path( __FILE__ ) . 'class-wpfactory-wc-custom-emails-admin-page.php';
+
 			// Admin core.
 			$this->admin_core = require_once plugin_dir_path( __FILE__ ) . 'class-wpfactory-wc-custom-emails-admin.php';
 
@@ -271,10 +272,19 @@ if ( ! class_exists( 'WPFactory_WC_Custom_Emails' ) ) :
 		/**
 		 * Version updated.
 		 *
-		 * @version 1.0.0
+		 * @version 4.0.0
 		 * @since   1.0.0
 		 */
 		public function version_updated() {
+			if (
+				'' === get_option( 'alg_wc_custom_emails_version', '' ) &&
+				false === get_option( 'alg_wc_custom_emails_improved', false ) &&
+				false === get_option( 'woocommerce_alg_wc_custom_settings', false ) &&
+				false === get_option( 'alg_wc_custom_emails_total', false )
+			) {
+				// New store.
+				update_option( 'alg_wc_custom_emails_improved', 'yes' );
+			}
 			update_option( 'alg_wc_custom_emails_version', $this->version );
 		}
 

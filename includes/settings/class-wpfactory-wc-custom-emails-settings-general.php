@@ -2,7 +2,7 @@
 /**
  * Custom Emails for WooCommerce - General Section Settings
  *
- * @version 3.7.3
+ * @version 4.0.0
  * @since   1.0.0
  *
  * @author  WPFactory
@@ -29,7 +29,7 @@ class WPFactory_WC_Custom_Emails_Settings_General extends WPFactory_WC_Custom_Em
 	/**
 	 * get_settings.
 	 *
-	 * @version 3.7.3
+	 * @version 4.0.0
 	 * @since   1.0.0
 	 *
 	 * @todo    (desc) `alg_wc_custom_emails_enabled_trigger_groups`
@@ -41,10 +41,10 @@ class WPFactory_WC_Custom_Emails_Settings_General extends WPFactory_WC_Custom_Em
 
 		$general_settings = apply_filters( 'wpfactory_wc_custom_emails_admin_settings_general', array(
 			array(
-				'title'             => __( 'General Options', 'custom-emails-for-woocommerce' ),
+				'title'             => __( 'Your emails', 'custom-emails-for-woocommerce' ),
 				'desc'              => sprintf(
 					/* Translators: %s: Emails link. */
-					__( 'Settings for each custom email are located in %s.', 'custom-emails-for-woocommerce' ),
+					__( 'You also find them in %s.', 'custom-emails-for-woocommerce' ),
 					sprintf(
 						'<a href="%s">%s</a>',
 						admin_url( 'admin.php?page=wc-settings&tab=email' ),
@@ -58,7 +58,11 @@ class WPFactory_WC_Custom_Emails_Settings_General extends WPFactory_WC_Custom_Em
 				'title'             => __( 'Number of custom emails', 'custom-emails-for-woocommerce' ),
 				'desc'              => apply_filters(
 					'wpfactory_wc_custom_emails_admin_settings',
-					'You will need <a href="https://wpfactory.com/item/custom-emails-for-woocommerce/">Additional Custom Emails & Recipients for WooCommerce Pro</a> plugin to add more than one custom email.',
+					sprintf(
+						/* Translators: %s: Pro plugin link. */
+						__( 'You will need %s to add more emails.', 'custom-emails-for-woocommerce' ),
+						'<a target="_blank" href="https://wpfactory.com/item/custom-emails-for-woocommerce/">Additional Custom Emails & Recipients for WooCommerce Pro</a>'
+					),
 					'button-total'
 				),
 				'id'                => 'alg_wc_custom_emails_total',
@@ -86,6 +90,32 @@ class WPFactory_WC_Custom_Emails_Settings_General extends WPFactory_WC_Custom_Em
 				'id'                => 'wpfactory_wc_custom_emails_general_options',
 			),
 		) );
+
+		$sending_settings = array(
+			array(
+				'title'    => __( 'Sending rules', 'custom-emails-for-woocommerce' ),
+				'type'     => 'title',
+				'id'       => 'wpfactory_wc_custom_emails_sending_options',
+			),
+			array(
+				'title'    => __( 'New sending rules', 'custom-emails-for-woocommerce' ),
+				'desc'     => __( 'Use the rules of version 4.0.0', 'custom-emails-for-woocommerce' ),
+				'desc_tip' => __( 'They change which emails are sent, so stores that had the plugin before turn them on themselves:', 'custom-emails-for-woocommerce' ) .
+					'<br>&bull; ' . __( '"New order" triggers with a status, e.g., "New order (Processing)", send emails. Before, only "New order (Any status)" did.', 'custom-emails-for-woocommerce' ) .
+					'<br>&bull; ' . __( '"Stop emails" stops an email only if yours is sent at the same moment, and not at every change of the order.', 'custom-emails-for-woocommerce' ) .
+					'<br>&bull; ' . __( '"Exclude recipients" compares the whole address, and removes only the excluded one if there are more recipients.', 'custom-emails-for-woocommerce' ) .
+					'<br>&bull; ' . __( 'Emails about a customer account go to "Recipients". Before, they always went to the customer.', 'custom-emails-for-woocommerce' ) .
+					'<br>&bull; ' . __( '"Reply-to" keeps the copies (Cc, Bcc) that WooCommerce or other plugins add.', 'custom-emails-for-woocommerce' ) .
+					'<br>&bull; ' . __( '"Product updated" sends one email per product and page load. Coupon codes for customers get a random part.', 'custom-emails-for-woocommerce' ),
+				'id'       => 'alg_wc_custom_emails_improved',
+				'default'  => 'no',
+				'type'     => 'checkbox',
+			),
+			array(
+				'type'     => 'sectionend',
+				'id'       => 'wpfactory_wc_custom_emails_sending_options',
+			),
+		);
 
 		$advanced_settings = array(
 			array(
@@ -199,7 +229,7 @@ class WPFactory_WC_Custom_Emails_Settings_General extends WPFactory_WC_Custom_Em
 			),
 		);
 
-		return array_merge( $general_settings, $advanced_settings );
+		return array_merge( $general_settings, $sending_settings, $advanced_settings );
 	}
 
 }
