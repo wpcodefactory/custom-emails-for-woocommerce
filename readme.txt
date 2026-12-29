@@ -2,9 +2,9 @@
 Contributors: wpcodefactory, anbinder, karzin, omardabbas, aegkr
 Tags: woocommerce, emails, email, custom email, custom emails
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.7.5
+Stable tag: 4.0.0
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -183,6 +183,32 @@ On **WPFactory > Custom Emails > Scheduled**, until they are sent. You can cance
 Version 4.0.0 corrects how some options work, for example "Exclude recipients" and "Stop emails". New stores use these rules. Stores that had the plugin before keep the old behaviour until they turn on **WPFactory > Custom Emails > General > New sending rules**.
 
 == Changelog ==
+
+= 4.0.0 - 29/12/2026 =
+* New - Preview with a real order, before saving. "Send me a test" goes only to the address you enter.
+* New - "Why was this not sent?" shows each rule for an order.
+* New - Six ready emails to start from: pickup, cash on delivery, thank you, review, backorder, supplier.
+* New - "Cc" and "Bcc" for each email.
+* New - "Write with AI" fills in the subject, heading and text (optional, WPFactory AI credits).
+* New - Pro - Log of sent and blocked emails with the reason, "Send again", and "Send now" for scheduled emails.
+* New - Pro - "Add an email" button. Emails in the Trash can be restored.
+* New - Shortcodes - `[order_items_list]`, `[order_item_review_links]`, `[product_name]`, `[product_sku]`, `[product_stock_quantity]`, `[product_url]`, `[product_edit_url]`.
+* New - "New sending rules" (on for new stores, off for current stores): "New order" triggers with a status send emails, "Stop emails" only together with the trigger, "Exclude recipients" compares whole addresses, account emails go to "Recipients", "Reply-to" keeps other headers, one "Product updated" email per page load, random part in coupon codes.
+* Fix - "New order" emails could be sent before the order was placed in the block checkout.
+* Fix - Delayed emails scheduled before version 3.7.3 were never sent.
+* Fix - Delayed emails about customer accounts.
+* Fix - "Customer note", "Product on backorder" and "Reset password" triggers.
+* Fix - Plain text part of multipart emails was empty of values.
+* Fix - No "Sending" order note when an email is blocked.
+* Fix - Minimum and maximum order amount with a decimal comma.
+* Fix - "Reset section settings" keeps your emails and their titles.
+* Dev - Admin settings - New design, list of emails, questions before data is deleted.
+* Dev - Developers - `wpfactory_wc_custom_emails_result` action added.
+* Dev - WPFactory AI - Library added.
+* Dev - WPFactory Cross-Selling - Library updated (to v1.2.4).
+* Dev - WPFactory Key Manager - Library updated (to v1.1.3).
+* Tested up to: 7.2.
+* Requires at least: 5.3.
 
 = 3.7.5 - 23/11/2026 =
 * Dev - Coding standards improved.

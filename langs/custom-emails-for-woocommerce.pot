@@ -2,15 +2,45 @@
 # This file is distributed under the GNU General Public License v3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: Additional Custom Emails & Recipients for WooCommerce 3.7.5\n"
+"Project-Id-Version: Additional Custom Emails & Recipients for WooCommerce 4.0.0\n"
 "Report-Msgid-Bugs-To: https://wpfactory.com/\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T10:00:39+00:00\n"
+"POT-Creation-Date: 2026-12-29T10:22:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: custom-emails-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+#: custom-emails-for-woocommerce.php
+#: includes/class-wpfactory-wc-custom-emails-admin-page.php:160
+#: includes/class-wpfactory-wc-custom-emails.php:248
+#: includes/shortcodes/class-wpfactory-wc-custom-emails-shortcodes.php:503
+msgid "Additional Custom Emails & Recipients for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: custom-emails-for-woocommerce.php
+msgid "https://wpfactory.com/item/custom-emails-for-woocommerce/"
+msgstr ""
+
+#. Description of the plugin
+#: custom-emails-for-woocommerce.php
+msgid "Add custom emails to WooCommerce."
+msgstr ""
+
+#. Author of the plugin
+#: custom-emails-for-woocommerce.php
+msgid "WPFactory"
+msgstr ""
+
+#. Author URI of the plugin
+#: custom-emails-for-woocommerce.php
+msgid "https://wpfactory.com"
+msgstr ""
 
 #: includes/class-wpfactory-wc-custom-emails-admin-page.php:125
 msgid "All settings of this plugin and all your custom emails will be deleted. There is no undo. Continue?"
@@ -44,13 +74,9 @@ msgstr ""
 msgid "The trigger of this email is in a group that is turned off. Turn it on under Custom Emails > General > Enabled triggers groups."
 msgstr ""
 
-#. Plugin Name of the plugin
-#: custom-emails-for-woocommerce.php
-msgid "Additional Custom Emails & Recipients for WooCommerce"
-msgstr ""
-
 #. Translators: %s: Version number.
 #: includes/class-wpfactory-wc-custom-emails-admin-page.php:164
+#, php-format
 msgid "Version %s"
 msgstr ""
 
@@ -95,6 +121,8 @@ msgid "The email will not be sent."
 msgstr ""
 
 #: includes/class-wpfactory-wc-custom-emails-admin.php:197
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:298
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:305
 msgid "This email is not in the list anymore."
 msgstr ""
 
@@ -117,6 +145,7 @@ msgstr ""
 
 #. Translators: %1$s: Custom email title, %2$d: Number of orders.
 #: includes/class-wpfactory-wc-custom-emails-admin.php:405
+#, php-format
 msgid "Emails: \"%1$s\" sent for %2$d order."
 msgid_plural "Emails: \"%1$s\" sent for %2$d orders."
 msgstr[0] ""
@@ -124,21 +153,29 @@ msgstr[1] ""
 
 #. Translators: %1$s: Custom email title, %2$d: Number of orders.
 #: includes/class-wpfactory-wc-custom-emails-admin.php:413
+#, php-format
 msgid "Emails: \"%1$s\" was not sent for %2$d order. Its settings page shows the reason under \"Why was this not sent?\"."
 msgid_plural "Emails: \"%1$s\" was not sent for %2$d orders. Its settings page shows the reason under \"Why was this not sent?\"."
 msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-wpfactory-wc-custom-emails-admin.php:455
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:587
 msgid "manually"
 msgstr ""
 
 #. Translators: %s: Custom email title.
+#. Translators: %s: Email title.
 #: includes/class-wpfactory-wc-custom-emails-admin.php:478
 #: includes/class-wpfactory-wc-custom-emails-admin.php:507
 #: includes/class-wpfactory-wc-custom-emails-admin.php:646
 #: includes/class-wpfactory-wc-custom-emails-admin.php:759
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:500
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:545
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:611
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:638
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:463
+#, php-format
 msgid "Send email: %s"
 msgstr ""
 
@@ -205,6 +242,7 @@ msgstr ""
 
 #. Translators: %1$s: Number of credits used, %2$s: Number of credits left.
 #: includes/class-wpfactory-wc-custom-emails-ai.php:233
+#, php-format
 msgid "Credits used: %1$s, left: %2$s."
 msgstr ""
 
@@ -226,6 +264,7 @@ msgstr ""
 
 #. Translators: %s: Email class name.
 #: includes/class-wpfactory-wc-custom-emails-core.php:385
+#, php-format
 msgid "%s: Sending delayed email."
 msgstr ""
 
@@ -304,10 +343,10 @@ msgstr ""
 
 #. Translators: %s: Shortcode with the first name.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:38
+#, php-format
 msgid "Hi %s,"
 msgstr ""
 
-#. Translators: %s: Order number placeholder.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:43
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:50
 msgid "Ready for pickup"
@@ -323,11 +362,13 @@ msgstr ""
 
 #. Translators: %s: Order number placeholder.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:49
+#, php-format
 msgid "Your order %s is ready for pickup"
 msgstr ""
 
 #. Translators: %s: Order number shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:55
+#, php-format
 msgid "Your order %s is ready. You can collect it here:"
 msgstr ""
 
@@ -345,20 +386,20 @@ msgstr ""
 
 #. Translators: %s: Order number placeholder.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:72
+#, php-format
 msgid "Order %s: you pay on delivery"
 msgstr ""
 
-#. Translators: %s: Order number placeholder.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:73
 msgid "You pay on delivery"
 msgstr ""
 
 #. Translators: %s: Order total shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:78
+#, php-format
 msgid "Thank you for your order. You pay when it arrives: please have %s ready."
 msgstr ""
 
-#. Translators: %s: Order total shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:79
 msgid "We deliver to:"
 msgstr ""
@@ -381,10 +422,10 @@ msgstr ""
 
 #. Translators: %s: Site title shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:101
+#, php-format
 msgid "Thank you for shopping at %s. We hope that you enjoy what you bought."
 msgstr ""
 
-#. Translators: %s: Site title shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:102
 msgid "Is something not right? Reply to this email and tell us about it."
 msgstr ""
@@ -417,7 +458,6 @@ msgstr ""
 msgid "Thank you!"
 msgstr ""
 
-#. Translators: %s: Product name shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:130
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:138
 msgid "Product on backorder"
@@ -429,25 +469,28 @@ msgstr ""
 
 #. Translators: %s: Product name shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:137
+#, php-format
 msgid "Backorder: %s"
 msgstr ""
 
 #. Translators: %1$s: Product name shortcode, %2$s: Order number shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:142
+#, php-format
 msgid "%1$s was sold on backorder in order %2$s."
 msgstr ""
 
 #. Translators: %s: SKU shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:144
+#, php-format
 msgid "SKU: %s"
 msgstr ""
 
 #. Translators: %s: Stock shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:146
+#, php-format
 msgid "In stock now: %s"
 msgstr ""
 
-#. Translators: %s: Stock shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:147
 msgid "Open the product"
 msgstr ""
@@ -466,16 +509,17 @@ msgstr ""
 
 #. Translators: %1$s: Site title placeholder, %2$s: Order number placeholder.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:160
+#, php-format
 msgid "%1$s: order %2$s to send"
 msgstr ""
 
-#. Translators: %1$s: Site title placeholder, %2$s: Order number placeholder.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:161
 msgid "Order to send"
 msgstr ""
 
 #. Translators: %s: Order number shortcode.
 #: includes/class-wpfactory-wc-custom-emails-ready-emails.php:165
+#, php-format
 msgid "Please send these products for order %s:"
 msgstr ""
 
@@ -542,6 +586,7 @@ msgstr ""
 
 #. Translators: %s: User name.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:179
+#, php-format
 msgid "account \"%s\""
 msgstr ""
 
@@ -555,6 +600,7 @@ msgstr ""
 
 #. Translators: %s: Product name.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:199
+#, php-format
 msgid "product \"%s\""
 msgstr ""
 
@@ -568,6 +614,7 @@ msgstr ""
 
 #. Translators: %s: Order number.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:233
+#, php-format
 msgid "order %s"
 msgstr ""
 
@@ -581,11 +628,13 @@ msgstr ""
 
 #. Translators: %s: Option title.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:314
+#, php-format
 msgid "\"%s\" fits this order."
 msgstr ""
 
 #. Translators: %s: Option title.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:314
+#, php-format
 msgid "\"%s\" does not fit this order."
 msgstr ""
 
@@ -599,6 +648,7 @@ msgstr ""
 
 #. Translators: %s: Email addresses.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:349
+#, php-format
 msgid "Goes to: %s"
 msgstr ""
 
@@ -608,22 +658,26 @@ msgstr ""
 
 #. Translators: %1$s: Number, %2$s: Unit, e.g., "days".
 #: includes/class-wpfactory-wc-custom-emails-tools.php:364
+#, php-format
 msgid "Delay after the trigger: %1$s %2$s. The conditions are checked again then."
 msgstr ""
 
 #. Translators: %s: Date and time.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:376
+#, php-format
 msgid "It is waiting for this order and will be sent on %s."
 msgstr ""
 
 #. Translators: %s: Email title.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:379
 #: includes/classes/class-wpfactory-wc-custom-email.php:1088
+#, php-format
 msgid "Sending \"%s\" email."
 msgstr ""
 
 #. Translators: %s: Date and time.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:383
+#, php-format
 msgid "It was already sent for this order on %s."
 msgstr ""
 
@@ -633,6 +687,7 @@ msgstr ""
 
 #. Translators: %s: List of triggers.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:414
+#, php-format
 msgid "It is sent on: %s"
 msgstr ""
 
@@ -642,6 +697,7 @@ msgstr ""
 
 #. Translators: %s: Order status.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:439
+#, php-format
 msgid "The order has the status \"%s\" now. The email is sent at the moment when the status changes."
 msgstr ""
 
@@ -651,16 +707,19 @@ msgstr ""
 
 #. Translators: %s: What the preview is shown with, e.g., "order 123".
 #: includes/class-wpfactory-wc-custom-emails-tools.php:496
+#, php-format
 msgid "Shown with %s."
 msgstr ""
 
 #. Translators: %s: What the email is about, e.g., "order 123".
 #: includes/class-wpfactory-wc-custom-emails-tools.php:501
+#, php-format
 msgid "Nothing blocks this email for %s."
 msgstr ""
 
 #. Translators: %s: What the email is about, e.g., "order 123".
 #: includes/class-wpfactory-wc-custom-emails-tools.php:503
+#, php-format
 msgid "This email is not sent for %s."
 msgstr ""
 
@@ -670,15 +729,18 @@ msgstr ""
 
 #. Translators: %s: Email subject.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:536
+#, php-format
 msgid "[Test] %s"
 msgstr ""
 
 #: includes/class-wpfactory-wc-custom-emails-tools.php:544
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:336
 msgid "Your site could not send the email."
 msgstr ""
 
 #. Translators: %s: Email address.
 #: includes/class-wpfactory-wc-custom-emails-tools.php:547
+#, php-format
 msgid "Your site has sent the test to %s. If it does not arrive, look in the spam folder."
 msgstr ""
 
@@ -692,6 +754,7 @@ msgstr ""
 
 #. Translators: %s: Option title.
 #: includes/classes/class-wpfactory-wc-custom-email-order-validator.php:54
+#, php-format
 msgid "Blocked by the \"%s\" option."
 msgstr ""
 
@@ -783,6 +846,7 @@ msgstr ""
 
 #. Translators: %d: Number of options.
 #: includes/classes/class-wpfactory-wc-custom-email.php:294
+#, php-format
 msgid "%d option set"
 msgid_plural "%d options set"
 msgstr[0] ""
@@ -790,6 +854,7 @@ msgstr[1] ""
 
 #. Translators: %1$s: Attachment file path, %2$s: Status ("ok" or "does not exist!").
 #: includes/classes/class-wpfactory-wc-custom-email.php:444
+#, php-format
 msgid "Email attachment: %1$s [%2$s]."
 msgstr ""
 
@@ -812,6 +877,7 @@ msgstr ""
 
 #. Translators: %s: Current filter name.
 #: includes/classes/class-wpfactory-wc-custom-email.php:949
+#, php-format
 msgid "Triggered [%s]."
 msgstr ""
 
@@ -821,6 +887,7 @@ msgstr ""
 
 #. Translators: %1$s: Class name, %2$d: Number of seconds.
 #: includes/classes/class-wpfactory-wc-custom-email.php:1000
+#, php-format
 msgid "Delayed (%1$s): In %2$d seconds."
 msgstr ""
 
@@ -830,21 +897,25 @@ msgstr ""
 
 #. Translators: %s: Product ID.
 #: includes/classes/class-wpfactory-wc-custom-email.php:1039
+#, php-format
 msgid "Product #%s."
 msgstr ""
 
 #. Translators: %s: Order ID.
 #: includes/classes/class-wpfactory-wc-custom-email.php:1057
+#, php-format
 msgid "Order #%s."
 msgstr ""
 
 #. Translators: %s: Note text.
 #: includes/classes/class-wpfactory-wc-custom-email.php:1095
+#, php-format
 msgid "Description: %s."
 msgstr ""
 
 #. Translators: %s: Status ("success" or "failed").
 #: includes/classes/class-wpfactory-wc-custom-email.php:1125
+#, php-format
 msgid "Sent: %s"
 msgstr ""
 
@@ -862,12 +933,218 @@ msgstr ""
 
 #. Translators: %s: Filter name.
 #: includes/classes/class-wpfactory-wc-custom-email.php:1168
+#, php-format
 msgid "Blocked by the \"%s\" filter."
 msgstr ""
 
 #: includes/classes/class-wpfactory-wc-custom-email.php:1222
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:497
 msgid "Exclude recipients"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:272
+msgid "Send now"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:311
+msgid "sent again"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:320
+msgid "The log is empty now."
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:335
+msgid "The email was sent."
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:337
+msgid "The email is turned off, so it was not sent."
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:339
+msgid "The email was not sent."
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:358
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:376
+msgid "Custom Emails log"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:418
+msgid "Emails"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:422
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:80
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:94
+#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:95
+#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:104
+msgid "Date"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:426
+#: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:115
+msgid "Subject"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-log.php:430
+#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:140
+#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:175
+#: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:80
+msgid "Recipients"
+msgstr ""
+
+#. Translators: %s: Email title.
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:224
+#, php-format
+msgid "\"%s\" is in the Trash. It is not sent anymore. You can restore it under the list."
+msgstr ""
+
+#. Translators: %s: Email title.
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:246
+#, php-format
+msgid "\"%s\" is back, with all its settings."
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:269
+msgid "The new email is ready to be filled in."
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:303
+msgid "Move to Trash"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:304
+msgid "This email will not be sent anymore. You can restore it later. Continue?"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:316
+msgid "Add an email"
+msgstr ""
+
+#. Translators: %d: Number of emails.
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:327
+#, php-format
+msgid "Trash (%d)"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:332
+msgid "Restore"
+msgstr ""
+
+#. Translators: %d: Email ID.
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:369
+#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:162
+#, php-format
+msgid "Admin title #%d"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:375
+#: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:82
+msgid "settings"
+msgstr ""
+
+#. Translators: %d: Email ID.
+#. Translators: %d: Custom email ID.
+#: includes/pro/class-wpfactory-wc-custom-emails-pro.php:380
+#: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:58
+#, php-format
+msgid "Custom email #%d"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:33
+msgid "Log"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:57
+msgid "Nothing here yet. Each email that is sent or blocked from now on is listed here, with the reason."
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:62
+msgid "All"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:78
+#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:103
+msgid "Email"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:79
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:90
+#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:138
+#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:165
+msgid "Status"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:81
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:95
+#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:98
+#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:105
+msgid "About"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:98
+msgid "The recipient gets this email once more. Continue?"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:99
+msgid "Send again"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:99
+msgid "Try again"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:111
+msgid "Newer"
+msgstr ""
+
+#. Translators: %1$s: Page, %2$s: Number of pages.
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:115
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:120
+msgid "Older"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:122
+msgid "All entries of the log will be deleted. There is no undo. Continue?"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:123
+msgid "Empty the log"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:139
+msgid "Sent and blocked emails"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:152
+msgid "Log Options"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:157
+msgid "Keep a log"
+msgstr ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:158
+#: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:198
+msgid "Enable"
+msgstr ""
+
+#. Translators: %d: Number of days.
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:161
+#, php-format
+msgid "The recipient, the subject and the reason are kept for %d day."
+msgid_plural "The recipient, the subject and the reason are kept for %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-wpfactory-wc-custom-emails-settings-log.php:163
+msgid "The text of the email is not saved."
 msgstr ""
 
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:25
@@ -880,6 +1157,7 @@ msgstr ""
 
 #. Translators: %s: Emails link.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:47
+#, php-format
 msgid "You also find them in %s."
 msgstr ""
 
@@ -893,16 +1171,13 @@ msgstr ""
 
 #. Translators: %s: Pro plugin link.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:63
+#, php-format
 msgid "You will need %s to add more emails."
 msgstr ""
 
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:78
 #: includes/settings/class-wpfactory-wc-custom-emails-settings.php:137
 msgid "Admin title"
-msgstr ""
-
-#: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:82
-msgid "settings"
 msgstr ""
 
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:85
@@ -978,6 +1253,7 @@ msgstr ""
 
 #. Translators: %1$s: Format, %2$s: Format, %3$s: Example, %4$s: Example.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:141
+#, php-format
 msgid "Format: %1$s or %2$s, e.g.: %3$s or %4$s."
 msgstr ""
 
@@ -1027,11 +1303,13 @@ msgstr ""
 
 #. Translators: %s: Tag name.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:184
+#, php-format
 msgid "Replaces double line breaks with HTML paragraph tags, and all remaining line breaks with %s tag."
 msgstr ""
 
 #. Translators: %s: Function link.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:189
+#, php-format
 msgid "Uses WordPress %s function."
 msgstr ""
 
@@ -1039,12 +1317,9 @@ msgstr ""
 msgid "Debug"
 msgstr ""
 
-#: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:198
-msgid "Enable"
-msgstr ""
-
 #. Translators: %s: Logs link.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-general.php:201
+#, php-format
 msgid "Will add a log to %s."
 msgstr ""
 
@@ -1078,6 +1353,7 @@ msgstr ""
 
 #. Translators: %s: User name or ID.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:48
+#, php-format
 msgid "Customer %s"
 msgstr ""
 
@@ -1085,6 +1361,7 @@ msgstr ""
 #. Translators: %s: Order number placeholder.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:52
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:86
+#, php-format
 msgid "Order %s"
 msgstr ""
 
@@ -1104,26 +1381,13 @@ msgstr ""
 msgid "This email was removed, so it will not be sent."
 msgstr ""
 
-#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:95
-#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:104
-msgid "Date"
-msgstr ""
-
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:96
 msgid "Due now"
 msgstr ""
 
-#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:98
-#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:105
-msgid "About"
-msgstr ""
-
-#: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:103
-msgid "Email"
-msgstr ""
-
 #. Translators: %s: Time.
 #: includes/settings/class-wpfactory-wc-custom-emails-settings-scheduled.php:110
+#, php-format
 msgid "Current time: %s"
 msgstr ""
 
@@ -1131,29 +1395,13 @@ msgstr ""
 msgid "Scheduled Emails"
 msgstr ""
 
-#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:138
-#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:165
-msgid "Status"
-msgstr ""
-
 #: includes/settings/class-wpfactory-wc-custom-emails-settings.php:139
 #: includes/settings/class-wpfactory-wc-custom-emails-settings.php:172
 msgid "Sent on"
 msgstr ""
 
-#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:140
-#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:175
-#: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:80
-msgid "Recipients"
-msgstr ""
-
 #: includes/settings/class-wpfactory-wc-custom-emails-settings.php:153
 msgid "Customer"
-msgstr ""
-
-#. Translators: %d: Email ID.
-#: includes/settings/class-wpfactory-wc-custom-emails-settings.php:162
-msgid "Admin title #%d"
 msgstr ""
 
 #: includes/settings/class-wpfactory-wc-custom-emails-settings.php:167
@@ -1194,17 +1442,13 @@ msgstr ""
 msgid "Your emails, their number and their titles stay."
 msgstr ""
 
-#. Translators: %d: Custom email ID.
-#: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:58
-msgid "Custom email #%d"
-msgstr ""
-
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:74
 msgid "Custom emails are sent to the recipient list when selected triggers are called."
 msgstr ""
 
 #. Translators: %1$s: Site title placeholder, %2$s: Order number placeholder, %3$s: Order date placeholder.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:100
+#, php-format
 msgid "[%1$s] Order (%2$s) - %3$s"
 msgstr ""
 
@@ -1214,31 +1458,37 @@ msgstr ""
 
 #. Translators: %s: Status name.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:158
+#, php-format
 msgid "New order (%s)"
 msgstr ""
 
 #. Translators: %s: Status name.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:163
+#, php-format
 msgid "Order status updated to %s"
 msgstr ""
 
 #. Translators: %s: Status name.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:168
+#, php-format
 msgid "Renewal new order (%s)"
 msgstr ""
 
 #. Translators: %s: Status name.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:173
+#, php-format
 msgid "Renewal order status updated to %s"
 msgstr ""
 
 #. Translators: %1$s: Status name, %2$s: Status name.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:181
+#, php-format
 msgid "Order status %1$s to %2$s"
 msgstr ""
 
 #. Translators: %1$s: Status name, %2$s: Status name.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:187
+#, php-format
 msgid "Renewal order status %1$s to %2$s"
 msgstr ""
 
@@ -1292,31 +1542,37 @@ msgstr ""
 
 #. Translators: %s: Status name.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:217
+#, php-format
 msgid "Subscription status updated to %s"
 msgstr ""
 
 #. Translators: %1$s: Status name, %2$s: Status name.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:225
+#, php-format
 msgid "Subscription status %1$s to %2$s"
 msgstr ""
 
 #. Translators: %1$s: Plugin URL, %2$s: Placeholder list, %3$s: Style.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:336
+#, php-format
 msgid "You can use <a href=\"%1$s\" target=\"_blank\">shortcodes</a> or <span title=\"%2$s\" style=\"%3$s\">standard placeholders</span> here."
 msgstr ""
 
 #. Translators: %d: Product ID.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:470
+#, php-format
 msgid "Product #%d"
 msgstr ""
 
 #. Translators: %d: User ID.
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:474
+#, php-format
 msgid "User #%d"
 msgstr ""
 
 #. translators: $1: customer name, $2 customer id, $3: customer email
 #: includes/settings/email/class-wpfactory-wc-custom-email-settings.php:488
+#, php-format
 msgid "%1$s (#%2$s &ndash; %3$s)"
 msgstr ""
 
@@ -1379,6 +1635,7 @@ msgstr ""
 
 #. Translators: %1$s: Settings page URL, %2$s: Settings page path.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:53
+#, php-format
 msgid "Scheduled emails will be listed in <a href=\"%1$s\">%2$s</a>."
 msgstr ""
 
@@ -1412,11 +1669,13 @@ msgstr ""
 
 #. Translators: %s: Admin email.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:85
+#, php-format
 msgid "Enter recipients (comma separated) for this email. Defaults to %s."
 msgstr ""
 
 #. Translators: %s: Customer email placeholder.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:90
+#, php-format
 msgid "Use %s for customer billing email."
 msgstr ""
 
@@ -1434,10 +1693,6 @@ msgstr ""
 
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:109
 msgid "Email addresses that get a hidden copy, comma separated."
-msgstr ""
-
-#: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:115
-msgid "Subject"
 msgstr ""
 
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:124
@@ -1490,6 +1745,7 @@ msgstr ""
 
 #. Translators: %s: Tag name.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:169
+#, php-format
 msgid "Without the %s tag."
 msgstr ""
 
@@ -1499,6 +1755,7 @@ msgstr ""
 
 #. Translators: %1$s: Directory path, %2$s: File path example.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:182
+#, php-format
 msgid "File paths in %1$s, e.g.: %2$s"
 msgstr ""
 
@@ -1615,10 +1872,10 @@ msgstr ""
 
 #. Translators: %1$s: Order option examples, %2$s: Order option examples.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:394
+#, php-format
 msgid "Logical operator for the \"Order Options\" section, for example: %1$s vs %2$s."
 msgstr ""
 
-#. Translators: %1$s: Order option examples, %2$s: Order option examples.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:395
 msgid "Require products AND Minimum amount"
 msgstr ""
@@ -1633,6 +1890,7 @@ msgstr ""
 
 #. Translators: %1$s: Placeholder examples, %2$s: Placeholder examples.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:415
+#, php-format
 msgid "You can use shortcodes here, e.g., %1$s (Name fields) or %2$s (Address fields)."
 msgstr ""
 
@@ -1662,6 +1920,7 @@ msgstr ""
 
 #. Translators: %s: "Send email" option title.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:460
+#, php-format
 msgid "This will add \"%s\" option to the selected positions."
 msgstr ""
 
@@ -1695,6 +1954,7 @@ msgstr ""
 
 #. Translators: %s: Customer email placeholder.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:501
+#, php-format
 msgid "Excludes recipient email addresses. For example, if you are using the `%s` placeholder for the recipient, you may want to block some email addresses from getting the email."
 msgstr ""
 
@@ -1704,6 +1964,7 @@ msgstr ""
 
 #. Translators: %1$s: Wildcard symbol, %2$s: Example.
 #: includes/settings/email/wpfactory-wc-custom-email-settings-fields.php:508
+#, php-format
 msgid "Separate emails with a comma or with a new line. You can also use wildcard (%1$s) here, for example: %2$s"
 msgstr ""
 
@@ -1729,21 +1990,12 @@ msgstr ""
 
 #. Translators: %1$s: Quantity, %2$s: Product name.
 #: includes/shortcodes/class-wpfactory-wc-custom-emails-shortcodes.php:241
+#, php-format
 msgid "%1$s x %2$s"
 msgstr ""
 
 #. Translators: %s: Plugin name.
 #: includes/shortcodes/class-wpfactory-wc-custom-emails-shortcodes.php:502
+#, php-format
 msgid "Created by the \"%s\" plugin"
 msgstr ""
-
-#. Description of the plugin
-#: custom-emails-for-woocommerce.php
-msgid "Add custom emails to WooCommerce."
-msgstr ""
-
-#. Author of the plugin
-#: custom-emails-for-woocommerce.php
-msgid "WPFactory"
-msgstr ""
-

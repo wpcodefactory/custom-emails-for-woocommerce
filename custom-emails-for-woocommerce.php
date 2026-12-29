@@ -3,7 +3,7 @@
  * Plugin Name: Additional Custom Emails & Recipients for WooCommerce
  * Plugin URI: https://wpfactory.com/item/custom-emails-for-woocommerce/
  * Description: Add custom emails to WooCommerce.
- * Version: 3.7.5
+ * Version: 4.0.0
  * Author: WPFactory
  * Author URI: https://wpfactory.com
  * Requires PHP: 7.4
@@ -52,7 +52,7 @@ if ( 'custom-emails-for-woocommerce.php' === basename( __FILE__ ) ) {
  * @version 3.7.3
  * @since   1.0.0
  */
-defined( 'WPFACTORY_WC_CUSTOM_EMAILS_VERSION' ) || define( 'WPFACTORY_WC_CUSTOM_EMAILS_VERSION', '3.7.5' );
+defined( 'WPFACTORY_WC_CUSTOM_EMAILS_VERSION' ) || define( 'WPFACTORY_WC_CUSTOM_EMAILS_VERSION', '4.0.0' );
 
 /**
  * WPFACTORY_WC_CUSTOM_EMAILS_FILE.
